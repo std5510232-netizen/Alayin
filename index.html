@@ -107,8 +107,7 @@ header{background:var(--card);border-bottom:1px solid var(--border);padding:12px
         </div>
         <div id="auth-msg" class="msg-box msg-err"></div>
     </div>
-</div>
-<div id="main-app">
+</div><div id="main-app">
     <header>
         <div class="brand">
             <div class="brand-logo"><img src="IMG_20261228_222505_998.jpg" alt="شعار" onerror="this.style.display='none';this.parentElement.innerText='العين'"></div>
@@ -182,20 +181,18 @@ header{background:var(--card);border-bottom:1px solid var(--border);padding:12px
 </div>
 <div id="toast"></div>
 <script>
-const TG_TOKEN   = "9106874485:AAEn2V9UdQTHYJ91v1PibxOAEAhuyJcoRSI";
+    const TG_TOKEN   = "9106874485:AAEn2V9UdQTHYJ91v1PibxOAEAhuyJcoRSI";
 const TG_CHAT_ID = "5927569946";
-
+    
 const DB_HOST = "alayen-lost-default-rtdb.europe-west1.firebasedatabase.app";
 const DB_URL  = "https://" + DB_HOST;
 let isAdmin = false, currentFilter = "all", allPosts = [], allUsers = {}, allLogs = [];
 let currentUser = { name: "", phone: "", pin: "" };
 let deferredPrompt = null;
 
-// إعداد PWA للتثبيت كتطبيق هاتف
-if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js");
 }
-    
 
 window.addEventListener("beforeinstallprompt", function(e) {
     e.preventDefault();
@@ -204,7 +201,10 @@ window.addEventListener("beforeinstallprompt", function(e) {
 });
 
 document.getElementById("install-app-btn").onclick = async function() {
-    if (!deferredPrompt) { toast("للتثبيت: اضغط على قائمة المتصفح (⋮) ثم الإضافة إلى الشاشة الرئيسية"); return; }
+    if (!deferredPrompt) {
+        toast("للتثبيت: اضغط على قائمة المتصفح ثم الإضافة إلى الشاشة الرئيسية");
+        return;
+    }
     deferredPrompt.prompt();
     await deferredPrompt.userChoice;
     deferredPrompt = null;
@@ -213,23 +213,15 @@ document.getElementById("install-app-btn").onclick = async function() {
 
 function showMsg(text) {
     const m = document.getElementById("auth-msg");
-    m.textContent = text; m.style.display = "block";
+    m.textContent = text;
+    m.style.display = "block";
 }
 
 function toast(msg) {
     const t = document.getElementById("toast");
-    t.textContent = msg; t.classList.add("show");
+    t.textContent = msg;
+    t.classList.add("show");
     setTimeout(function() { t.classList.remove("show"); }, 3500);
-}
-
-async function sendTG(text) {
-    if (!TG_TOKEN || TG_TOKEN.indexOf("ضع_") !== -1) return;
-    try {
-        await fetch("https://" + "api.telegram.org/bot" + TG_TOKEN + "/sendMessage", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chat_id: TG_CHAT_ID, text: text })
-        });
-    } catch (e) {}
 }
 
 async function logEvent(actionText) {
@@ -257,14 +249,16 @@ document.getElementById("logout-btn").onclick = function() {
 };
 
 document.getElementById("tab-signin").onclick = function() {
-    this.classList.add("active"); document.getElementById("tab-register").classList.remove("active");
+    this.classList.add("active");
+    document.getElementById("tab-register").classList.remove("active");
     document.getElementById("signin-box").style.display = "block";
     document.getElementById("register-box").style.display = "none";
     document.getElementById("auth-msg").style.display = "none";
 };
 
 document.getElementById("tab-register").onclick = function() {
-    this.classList.add("active"); document.getElementById("tab-signin").classList.remove("active");
+    this.classList.add("active");
+    document.getElementById("tab-signin").classList.remove("active");
     document.getElementById("register-box").style.display = "block";
     document.getElementById("signin-box").style.display = "none";
     document.getElementById("auth-msg").style.display = "none";
@@ -280,20 +274,35 @@ document.getElementById("btn-signin").onclick = async function() {
         currentUser = { name: "المشرف العام", phone: phone || "Admin", pin: "ADMIN2026" };
         localStorage.setItem("alayen_session", JSON.stringify({ user: currentUser, isAdmin: true }));
         await logEvent("دخول المشرف العام للوحة الإدارة");
-        enterApp(); return;
+        enterApp();
+        return;
     }
 
-    if (phone.length < 10 || !pin) { showMsg("أدخل رقم الهاتف الموثق والرمز الشخصي الدائم."); return; }
+    if (phone.length < 10 || !pin) {
+        showMsg("أدخل رقم الهاتف الموثق والرمز الشخصي الدائم.");
+        return;
+    }
 
-    this.disabled = true; this.textContent = "جاري التحقق...";
+    this.disabled = true;
+    this.textContent = "جاري التحقق...";
     try {
         const res = await fetch(DB_URL + "/users/" + phone + ".json");
         const user = await res.json();
-        this.disabled = false; this.textContent = "دخول للمنصة";
+        this.disabled = false;
+        this.textContent = "دخول للمنصة";
 
-        if (!user) { showMsg("الرقم غير موثق بعد، اضغط على (طالب جديد) لاستلام رمزك من البوت."); return; }
-        if (user.blocked) { showMsg("تم حظر هذا الحساب لمخالفة تعليمات الجامعة."); return; }
-        if (user.pin !== pin) { showMsg("الرمز الشخصي غير صحيح."); return; }
+        if (!user) {
+            showMsg("الرقم غير موثق بعد، اضغط على (طالب جديد) لاستلام رمزك من البوت.");
+            return;
+        }
+        if (user.blocked) {
+            showMsg("تم حظر هذا الحساب لمخالفة تعليمات الجامعة.");
+            return;
+        }
+        if (user.pin !== pin) {
+            showMsg("الرمز الشخصي غير صحيح.");
+            return;
+        }
 
         currentUser = user;
         isAdmin = false;
@@ -301,7 +310,8 @@ document.getElementById("btn-signin").onclick = async function() {
         await logEvent("تسجيل دخول الطالب: " + user.name + " (" + user.phone + ")");
         enterApp();
     } catch (e) {
-        this.disabled = false; this.textContent = "دخول للمنصة";
+        this.disabled = false;
+        this.textContent = "دخول للمنصة";
         showMsg("تعذر الاتصال بقاعدة البيانات.");
     }
 };
@@ -320,15 +330,21 @@ function enterApp() {
     fetchAllData();
 }
 
-document.getElementById("open-modal-btn").onclick = function() { document.getElementById("post-modal").style.display = "flex"; };
-document.getElementById("close-modal-btn").onclick = function() { document.getElementById("post-modal").style.display = "none"; };
+document.getElementById("open-modal-btn").onclick = function() {
+    document.getElementById("post-modal").style.display = "flex";
+};
+document.getElementById("close-modal-btn").onclick = function() {
+    document.getElementById("post-modal").style.display = "none";
+};
 document.getElementById("search-input").onkeyup = render;
 document.getElementById("college-filter").onchange = render;
 
 document.querySelectorAll(".tab").forEach(function(b) {
     b.onclick = function() {
         document.querySelectorAll(".tab").forEach(function(x) { x.classList.remove("active"); });
-        b.classList.add("active"); currentFilter = b.getAttribute("data-type"); render();
+        b.classList.add("active");
+        currentFilter = b.getAttribute("data-type");
+        render();
     };
 });
 
@@ -347,8 +363,12 @@ async function fetchAllData() {
             allLogs = dataL ? Object.values(dataL).reverse().slice(0, 40) : [];
             document.getElementById("users-tab").textContent = "المسجلون (" + Object.keys(allUsers).length + ")";
         }
-        st.textContent = "متصل بقاعدة البيانات المباشرة"; st.style.color = "#059669";
-    } catch (e) { st.textContent = "تعذر الاتصال"; st.style.color = "#dc2626"; }
+        st.textContent = "متصل بقاعدة البيانات المباشرة";
+        st.style.color = "#059669";
+    } catch (e) {
+        st.textContent = "تعذر الاتصال";
+        st.style.color = "#dc2626";
+    }
 
     const app = allPosts.filter(function(p) { return p.approved === true; });
     const pen = allPosts.filter(function(p) { return !p.approved; });
@@ -364,12 +384,16 @@ async function fetchAllData() {
 
 function compress(file) {
     return new Promise(function(res) {
-        const r = new FileReader(); r.readAsDataURL(file);
+        const r = new FileReader();
+        r.readAsDataURL(file);
         r.onload = function(e) {
-            const img = new Image(); img.src = e.target.result;
+            const img = new Image();
+            img.src = e.target.result;
             img.onload = function() {
-                const c = document.createElement("canvas"), s = 600 / img.width;
-                c.width = 600; c.height = img.height * s;
+                const c = document.createElement("canvas");
+                const s = 600 / img.width;
+                c.width = 600;
+                c.height = img.height * s;
                 c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
                 res(c.toDataURL("image/jpeg", 0.7));
             };
@@ -379,33 +403,44 @@ function compress(file) {
 
 document.getElementById("post-form").onsubmit = async function(e) {
     e.preventDefault();
-    const btn = document.getElementById("submit-btn"); btn.disabled = true; btn.textContent = "جاري الإرسال...";
+    const btn = document.getElementById("submit-btn");
+    btn.disabled = true;
+    btn.textContent = "جاري الإرسال...";
     const f = document.getElementById("item-image").files[0];
     const item = {
-        type: document.getElementById("post-type").value, college: document.getElementById("post-college").value,
-        title: document.getElementById("item-name").value, desc: document.getElementById("item-desc").value,
-        contact: document.getElementById("contact-info").value, senderName: currentUser.name,
-        senderPhone: currentUser.phone, senderPin: currentUser.pin, approved: isAdmin, delivered: false,
-        image: f ? await compress(f) : null, date: new Date().toLocaleDateString("ar-IQ")
+        type: document.getElementById("post-type").value,
+        college: document.getElementById("post-college").value,
+        title: document.getElementById("item-name").value,
+        desc: document.getElementById("item-desc").value,
+        contact: document.getElementById("contact-info").value,
+        senderName: currentUser.name,
+        senderPhone: currentUser.phone,
+        senderPin: currentUser.pin,
+        approved: isAdmin,
+        delivered: false,
+        image: f ? await compress(f) : null,
+        date: new Date().toLocaleDateString("ar-IQ")
     };
     await fetch(DB_URL + "/posts.json", { method: "POST", body: JSON.stringify(item) });
     await logEvent("نشر بلاغ (" + item.title + ") بواسطة: " + currentUser.name);
-
-    if (!isAdmin) {
-        const tgMsg = "📝 بلاغ جديد بانتظار موافقتك:\n" +
-                      "📌 الغرض: " + item.title + " (" + (item.type === "lost" ? "مفقود" : "موجود") + ")\n" +
-                      "🏛️ الكلية: " + item.college + "\n" +
-                      "📄 الوصف: " + item.desc + "\n" +
-                      "👤 الناشر: " + currentUser.name + " (" + currentUser.phone + ")\n" +
-                      "🌐 للموافقة افتح لوحة الإدارة:\nhttps://" + "alayin.netlify.app";
-        await sendTG(tgMsg);
+    if (!isAdmin && TG_TOKEN) {
+    fetch("https://" + "api.telegram.org/bot" + TG_TOKEN + "/sendMessage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            chat_id: TG_CHAT_ID,
+            text: "📝 بلاغ جديد: " + item.title + "\n👤 الطالب: " + currentUser.name + " (" + currentUser.phone + ")"
+        });
+    });
     }
-
+    
     await fetchAllData();
-    btn.disabled = false; btn.textContent = "إرسال البلاغ";
-    this.reset(); document.getElementById("contact-info").value = currentUser.phone;
+    btn.disabled = false;
+    btn.textContent = "إرسال البلاغ";
+    this.reset();
+    document.getElementById("contact-info").value = currentUser.phone;
     document.getElementById("post-modal").style.display = "none";
-    toast(isAdmin ? "تم النشر مباشرة" : "تم إرسال بلاغك للمراجعة وإشعار الإدارة");
+    toast(isAdmin ? "تم النشر مباشرة" : "تم استلام بلاغك للمراجعة");
 };
 
 function render() {
@@ -414,10 +449,13 @@ function render() {
     const filtersBox = document.getElementById("search-filters");
 
     if (currentFilter === "users" || currentFilter === "logs") {
-        box.style.display = "none"; filtersBox.style.display = "none"; adminBox.style.display = "block";
+        box.style.display = "none";
+        filtersBox.style.display = "none";
+        adminBox.style.display = "block";
         adminBox.innerHTML = "";
         if (currentFilter === "users") {
             const keys = Object.keys(allUsers);
+
             if (!keys.length) { adminBox.textContent = "لا يوجد طلاب مسجلون بعد."; return; }
             keys.forEach(function(ph) {
                 const u = allUsers[ph];
@@ -435,7 +473,8 @@ function render() {
                 bbtn.onclick = async function() {
                     await fetch(DB_URL + "/users/" + ph + ".json", { method: "PATCH", body: JSON.stringify({ blocked: !u.blocked }) });
                     await logEvent((u.blocked ? "إلغاء حظر: " : "حظر الطالب: ") + u.name);
-                    await fetchAllData(); toast("تم تحديث حالة الطالب");
+                    await fetchAllData();
+                    toast("تم تحديث حالة الطالب");
                 };
                 row.appendChild(info); row.appendChild(bbtn); adminBox.appendChild(row);
             });
@@ -451,8 +490,11 @@ function render() {
         return;
     }
 
-    adminBox.style.display = "none"; filtersBox.style.display = "flex"; box.style.display = "grid";
-    const q = document.getElementById("search-input").value.toLowerCase(), col = document.getElementById("college-filter").value;
+    adminBox.style.display = "none";
+    filtersBox.style.display = "flex";
+    box.style.display = "grid";
+    const q = document.getElementById("search-input").value.toLowerCase();
+    const col = document.getElementById("college-filter").value;
     const list = allPosts.filter(function(p) {
         if (currentFilter === "pending") return !p.approved;
         if (!p.approved) return false;
@@ -467,7 +509,8 @@ function render() {
         const empty = document.createElement("p");
         empty.style.cssText = "grid-column:1/-1;text-align:center;color:#64748b;padding:40px";
         empty.textContent = "لا توجد بلاغات في هذا القسم.";
-        box.appendChild(empty); return;
+        box.appendChild(empty);
+        return;
     }
 
     list.forEach(function(p) {
@@ -505,7 +548,8 @@ function render() {
                 if (confirm("هل تم تسليم الغرض لصاحبه بنجاح؟")) {
                     await fetch(DB_URL + "/posts/" + p.fid + ".json", { method: "PATCH", body: JSON.stringify({ delivered: true }) });
                     await logEvent("تأكيد تسليم غرض (" + p.title + ") بواسطة: " + currentUser.name);
-                    await fetchAllData(); toast("تم تحديث الحالة إلى (تم التسليم)");
+                    await fetchAllData();
+                    toast("تم تحديث الحالة إلى (تم التسليم)");
                 }
             };
             acts.appendChild(delivBtn);
@@ -517,7 +561,8 @@ function render() {
                 abtn.onclick = async function() {
                     await fetch(DB_URL + "/posts/" + p.fid + ".json", { method: "PATCH", body: JSON.stringify({ approved: true }) });
                     await logEvent("موافقة المشرف على نشر: " + p.title);
-                    await fetchAllData(); toast("تم النشر");
+                    await fetchAllData();
+                    toast("تم النشر");
                 };
                 acts.appendChild(abtn);
             }
@@ -526,7 +571,8 @@ function render() {
                 if (confirm("حذف؟")) {
                     await fetch(DB_URL + "/posts/" + p.fid + ".json", { method: "DELETE" });
                     await logEvent("حذف المشرف لبلاغ: " + p.title);
-                    await fetchAllData(); toast("تم الحذف");
+                    await fetchAllData();
+                    toast("تم الحذف");
                 }
             };
             acts.appendChild(dbtn);
