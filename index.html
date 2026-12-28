@@ -180,10 +180,10 @@ header{background:var(--card);border-bottom:1px solid var(--border);padding:12px
     </div>
 </div>
 <div id="toast"></div>
-<script>
-    const TG_TOKEN   = "9106874485:AAEn2V9UdQTHYJ91v1PibxOAEAhuyJcoRSI";
+ <script>
+const TG_TOKEN   = "9106874485:AAEn2V9UdQTHYJ91v1PibxOAEAhuyJcoRSI";
 const TG_CHAT_ID = "5927569946";
-    
+
 const DB_HOST = "alayen-lost-default-rtdb.europe-west1.firebasedatabase.app";
 const DB_URL  = "https://" + DB_HOST;
 let isAdmin = false, currentFilter = "all", allPosts = [], allUsers = {}, allLogs = [];
@@ -222,6 +222,17 @@ function toast(msg) {
     t.textContent = msg;
     t.classList.add("show");
     setTimeout(function() { t.classList.remove("show"); }, 3500);
+}
+
+async function sendTG(text) {
+    if (!TG_TOKEN || TG_TOKEN.indexOf("ضع_") !== -1) return;
+    try {
+        await fetch("https://" + "api.telegram.org/bot" + TG_TOKEN + "/sendMessage", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: TG_CHAT_ID, text: text })
+        });
+    } catch (e) {}
 }
 
 async function logEvent(actionText) {
@@ -423,24 +434,18 @@ document.getElementById("post-form").onsubmit = async function(e) {
     };
     await fetch(DB_URL + "/posts.json", { method: "POST", body: JSON.stringify(item) });
     await logEvent("نشر بلاغ (" + item.title + ") بواسطة: " + currentUser.name);
-    if (!isAdmin && TG_TOKEN) {
-    fetch("https://" + "api.telegram.org/bot" + TG_TOKEN + "/sendMessage", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            chat_id: TG_CHAT_ID,
-            text: "📝 بلاغ جديد: " + item.title + "\n👤 الطالب: " + currentUser.name + " (" + currentUser.phone + ")"
-        });
-    });
+
+    if (!isAdmin) {
+        await sendTG("📝 بلاغ جديد: " + item.title + "\n👤 الطالب: " + currentUser.name + " (" + currentUser.phone + ")");
     }
-    
+
     await fetchAllData();
     btn.disabled = false;
     btn.textContent = "إرسال البلاغ";
     this.reset();
     document.getElementById("contact-info").value = currentUser.phone;
     document.getElementById("post-modal").style.display = "none";
-    toast(isAdmin ? "تم النشر مباشرة" : "تم استلام بلاغك للمراجعة");
+           toast(isAdmin ? "تم النشر مباشرة" : "تم استلام بلاغك للمراجعة");
 };
 
 function render() {
@@ -455,7 +460,6 @@ function render() {
         adminBox.innerHTML = "";
         if (currentFilter === "users") {
             const keys = Object.keys(allUsers);
-
             if (!keys.length) { adminBox.textContent = "لا يوجد طلاب مسجلون بعد."; return; }
             keys.forEach(function(ph) {
                 const u = allUsers[ph];
