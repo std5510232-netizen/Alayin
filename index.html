@@ -14,12 +14,17 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
 .logo-wrap{width:88px;height:88px;margin:0 auto 14px;border-radius:50%;border:2px solid var(--border);padding:4px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--navy);font-weight:700;font-size:14px;overflow:hidden}
 .logo-wrap img{width:100%;height:100%;object-fit:contain;border-radius:50%}
 .login-card h1{font-size:19px;color:var(--navy);margin-bottom:4px}
-.login-card p{font-size:13px;color:var(--sub);margin-bottom:20px}
+.login-card p{font-size:13px;color:var(--sub);margin-bottom:18px}
+.auth-tabs{display:flex;background:var(--bg);padding:4px;border-radius:10px;margin-bottom:16px;gap:4px}
+.auth-tab{flex:1;padding:8px;border:none;background:transparent;border-radius:8px;font-size:13px;font-weight:600;color:var(--sub);cursor:pointer}
+.auth-tab.active{background:var(--card);color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,0.08)}
 .field{width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid var(--border);background:#f8fafc;color:var(--text);font-size:14px;outline:none;margin-bottom:12px;text-align:right}
 .field:focus{border-color:var(--blue);background:#fff}
 .btn{width:100%;padding:12px;border:none;border-radius:10px;background:var(--navy);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
 .btn:disabled{opacity:0.6;cursor:not-allowed}
-.err{color:var(--lost);font-size:13px;margin-top:10px;display:none;font-weight:500}
+.msg-box{font-size:13px;margin-top:12px;padding:10px;border-radius:8px;display:none;line-height:1.5}
+.msg-err{background:#fef2f2;color:var(--lost);border:1px solid #fecaca}
+.msg-ok{background:#ecfdf5;color:var(--found);border:1px solid #a7f3d0}
 #main-app{display:none}
 header{background:var(--card);border-bottom:1px solid var(--border);padding:12px 5%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
 .brand{display:flex;align-items:center;gap:10px}
@@ -70,12 +75,27 @@ header{background:var(--card);border-bottom:1px solid var(--border);padding:12px
     <div class="login-card">
         <div class="logo-wrap"><img src="IMG_20261228_222505_998.jpg" alt="شعار جامعة العين" onerror="this.style.display='none';this.parentElement.innerText='جامعة العين'"></div>
         <h1>بوابة المفقودات الجامعية</h1>
-        <p>جامعة العين العراقية — يرجى توثيق بياناتك للدخول</p>
-        <input type="text" id="user-fullname" class="field" placeholder="الاسم الكامل (الثنائي أو الثلاثي)">
-        <input type="tel" id="user-phone" class="field" placeholder="رقم الهاتف العراقي (078XXXXXXXX)" maxlength="11">
-        <input type="text" id="access-code" class="field" placeholder="رمز الدخول الجامعي">
-        <button type="button" class="btn" id="login-btn">توثيق ودخول للمنصة</button>
-        <div id="error-msg" class="err"></div>
+        <p>جامعة العين العراقية — نظام الدخول الموثق للطلبة</p>
+        
+        <div class="auth-tabs">
+            <button type="button" class="auth-tab active" id="tab-signin">لدي رمز شخصي (دخول)</button>
+            <button type="button" class="auth-tab" id="tab-register">طالب جديد (طلب رمز)</button>
+        </div>
+
+        <div id="signin-box">
+            <input type="tel" id="login-phone" class="field" placeholder="رقم هاتفك المسجل (078XXXXXXXX)" maxlength="11">
+            <input type="text" id="login-pin" class="field" placeholder="رمزك الشخصي الدائم (مثال: AY-4829)">
+            <button type="button" class="btn" id="btn-signin">دخول للمنصة</button>
+        </div>
+
+        <div id="register-box" style="display:none">
+            <input type="text" id="reg-name" class="field" placeholder="الاسم الكامل (الثنائي أو الثلاثي)">
+            <input type="tel" id="reg-phone" class="field" placeholder="رقم الهاتف العراقي (078XXXXXXXX)" maxlength="11">
+            <input type="text" id="reg-uni-code" class="field" placeholder="رمز الجامعة العام (ALAYEN2026)">
+            <button type="button" class="btn" id="btn-register">توليد وإرسال رمزي الدائم</button>
+        </div>
+
+        <div id="auth-msg" class="msg-box"></div>
     </div>
 </div>
 <div id="main-app">
@@ -135,19 +155,26 @@ header{background:var(--card);border-bottom:1px solid var(--border);padding:12px
             <textarea id="item-desc" class="field" rows="3" placeholder="اذكر التفاصيل والمكان..." required></textarea>
             <label class="lbl">صورة الغرض (اختياري)</label>
             <input type="file" id="item-image" class="field" accept="image/*">
-            <label class="lbl">وسيلة التواصل الإضافية (معرف تليجرام أو نفس الرقم)</label>
-            <input type="text" id="contact-info" class="field" placeholder="مثال: @username أو رقم الهاتف" required>
+            <label class="lbl">وسيلة التواصل (معرف تليجرام أو رقم هاتف)</label>
+            <input type="text" id="contact-info" class="field" placeholder="مثال: @username أو 0780XXXXXXX" required>
             <button type="submit" class="btn" id="submit-btn">إرسال البلاغ للمراجعة</button>
         </form>
     </div>
 </div>
 <div id="toast"></div>
 <script>
-const TG_TOKEN   = "ضع_توكن_البوت_هنا";
-const TG_CHAT_ID = "ضع_رقم_حسابك_هنا";
+const TG_TOKEN   = "8727481930:AAEuBYsn27LRr5dOqd9Ta-tOx6pKbvnt1CU";
+const TG_CHAT_ID = "8833121239";
 
 const DB_URL = "https://firebasedatabase.app";
-let isAdmin = false, currentFilter = "all", allPosts = [], currentUser = { name: "", phone: "" };
+let isAdmin = false, currentFilter = "all", allPosts = [], currentUser = { name: "", phone: "", pin: "" };
+
+function showMsg(text, isOk) {
+    const m = document.getElementById("auth-msg");
+    m.textContent = text;
+    m.className = "msg-box " + (isOk ? "msg-ok" : "msg-err");
+    m.style.display = "block";
+}
 
 function toast(msg) {
     const t = document.getElementById("toast");
@@ -165,26 +192,86 @@ async function sendTG(text) {
     } catch (e) {}
 }
 
-document.getElementById("login-btn").onclick = async function() {
-    const name = document.getElementById("user-fullname").value.trim();
-    let phone = document.getElementById("user-phone").value.trim();
-    const code = document.getElementById("access-code").value.trim().toUpperCase();
-    const err = document.getElementById("error-msg");
+document.getElementById("tab-signin").onclick = function() {
+    this.classList.add("active"); document.getElementById("tab-register").classList.remove("active");
+    document.getElementById("signin-box").style.display = "block";
+    document.getElementById("register-box").style.display = "none";
+    document.getElementById("auth-msg").style.display = "none";
+};
+
+document.getElementById("tab-register").onclick = function() {
+    this.classList.add("active"); document.getElementById("tab-signin").classList.remove("active");
+    document.getElementById("register-box").style.display = "block";
+    document.getElementById("signin-box").style.display = "none";
+    document.getElementById("auth-msg").style.display = "none";
+};
+
+document.getElementById("btn-register").onclick = async function() {
+    const name = document.getElementById("reg-name").value.trim();
+    let phone = document.getElementById("reg-phone").value.trim();
+    const ucode = document.getElementById("reg-uni-code").value.trim().toUpperCase();
 
     if (phone.length === 10 && phone.startsWith("7")) phone = "0" + phone;
+    if (name.length < 4) { showMsg("يرجى كتابة الاسم الكامل بشكل صحيح.", false); return; }
+    if (!/^07[3-9][0-9]{8}$/.test(phone)) { showMsg("يرجى إدخال رقم هاتف عراقي صحيح (11 رقماً).", false); return; }
+    if (ucode !== "ALAYEN2026") { showMsg("رمز الجامعة العام غير صحيح.", false); return; }
 
-    if (name.length < 4) { err.textContent = "يرجى كتابة الاسم الكامل."; err.style.display = "block"; return; }
-    if (!/^07[3-9][0-9]{8}$/.test(phone)) { err.textContent = "أدخل رقم هاتف عراقي صحيح (11 رقماً يبدأ بـ 07)."; err.style.display = "block"; return; }
-    if (code !== "ALAYEN2026" && code !== "ADMIN2026") { err.textContent = "رمز الدخول الجامعي غير صحيح."; err.style.display = "block"; return; }
+    this.disabled = true; this.textContent = "جاري توليد رمزك...";
+    const checkRes = await fetch(DB_URL + "/users/" + phone + ".json");
+    const existing = await checkRes.json();
 
-    this.disabled = true; this.textContent = "جاري الدخول...";
-    currentUser = { name: name, phone: phone };
-    isAdmin = (code === "ADMIN2026");
+    if (existing && existing.pin) {
+        this.disabled = false; this.textContent = "توليد وإرسال رمزي الدائم";
+        showMsg("هذا الرقم مسجل مسبقاً! انتقل لتبويب (لدي رمز شخصي) وأدخل رمزك الدائم.", false);
+        return;
+    }
 
-    await sendTG("🔔 دخول جديد:\n👤 الاسم: " + name + "\n📱 الهاتف: " + phone + "\n🔑 الصفة: " + (isAdmin ? "مشرف" : "طالب"));
+    const randomPin = "AY-" + Math.floor(1000 + Math.random() * 9000);
+    await fetch(DB_URL + "/users/" + phone + ".json", {
+        method: "PUT",
+        body: JSON.stringify({ name: name, phone: phone, pin: randomPin, blocked: false, date: new Date().toLocaleDateString("ar-IQ") })
+    });
 
-    document.getElementById("welcome-user").textContent = "مرحباً: " + name;
-    document.getElementById("contact-info").value = phone;
+    await sendTG("🆕 تسجيل طالب جديد وطلب رمز OTP دائم:\n👤 الاسم: " + name + "\n📱 الهاتف: " + phone + "\n🔑 الرمز الدائم المولّد: " + randomPin);
+
+    this.disabled = false; this.textContent = "توليد وإرسال رمزي الدائم";
+    document.getElementById("tab-signin").click();
+    document.getElementById("login-phone").value = phone;
+    showMsg("تم إنشاء رمزك الشخصي بنجاح! رمزك الدائم هو: " + randomPin + " (احفظه للدخول دائماً، وتم إرساله للإدارة).", true);
+};
+
+document.getElementById("btn-signin").onclick = async function() {
+    let phone = document.getElementById("login-phone").value.trim();
+    const pin = document.getElementById("login-pin").value.trim().toUpperCase();
+    if (phone.length === 10 && phone.startsWith("7")) phone = "0" + phone;
+
+    if (pin === "ADMIN2026") {
+        isAdmin = true;
+        currentUser = { name: "المشرف العام", phone: phone || "Admin", pin: "ADMIN2026" };
+        enterApp(); return;
+    }
+
+    if (!/^07[3-9][0-9]{8}$/.test(phone) || !pin) {
+        showMsg("أدخل رقم الهاتف والرمز الشخصي الدائم.", false); return;
+    }
+
+    this.disabled = true; this.textContent = "جاري التحقق...";
+    const res = await fetch(DB_URL + "/users/" + phone + ".json");
+    const user = await res.json();
+    this.disabled = false; this.textContent = "دخول للمنصة";
+
+    if (!user) { showMsg("الرقم غير مسجل، اختر (طالب جديد) للحصول على رمزك.", false); return; }
+    if (user.blocked) { showMsg("تم حظر هذا الحساب لمخالفة التعليمات.", false); return; }
+    if (user.pin !== pin) { showMsg("الرمز الشخصي غير صحيح.", false); return; }
+
+    currentUser = user;
+    await sendTG("🔓 تسجيل دخول طالب:\n👤 " + user.name + "\n📱 " + user.phone + "\n🔑 الرمز: " + user.pin);
+    enterApp();
+};
+
+function enterApp() {
+    document.getElementById("welcome-user").textContent = "مرحباً: " + currentUser.name;
+    document.getElementById("contact-info").value = currentUser.phone;
     if (isAdmin) {
         document.getElementById("role-badge").textContent = "صلاحية المشرف";
         document.getElementById("pending-tab").style.display = "inline-block";
@@ -192,7 +279,7 @@ document.getElementById("login-btn").onclick = async function() {
     document.getElementById("login-screen").style.display = "none";
     document.getElementById("main-app").style.display = "block";
     fetchPosts();
-};
+}
 
 document.getElementById("open-modal-btn").onclick = function() { document.getElementById("post-modal").style.display = "flex"; };
 document.getElementById("close-modal-btn").onclick = function() { document.getElementById("post-modal").style.display = "none"; };
@@ -247,11 +334,11 @@ document.getElementById("post-form").onsubmit = async function(e) {
         type: document.getElementById("post-type").value, college: document.getElementById("post-college").value,
         title: document.getElementById("item-name").value, desc: document.getElementById("item-desc").value,
         contact: document.getElementById("contact-info").value, senderName: currentUser.name,
-        senderPhone: currentUser.phone, approved: isAdmin, image: f ? await compress(f) : null,
-        date: new Date().toLocaleDateString("ar-IQ")
+        senderPhone: currentUser.phone, senderPin: currentUser.pin, approved: isAdmin,
+        image: f ? await compress(f) : null, date: new Date().toLocaleDateString("ar-IQ")
     };
     await fetch(DB_URL + "/posts.json", { method: "POST", body: JSON.stringify(item) });
-    if (!isAdmin) await sendTG("📝 بلاغ جديد للمراجعة:\n📌 " + item.title + "\n🏛️ " + item.college + "\n👤 " + currentUser.name + " (" + currentUser.phone + ")");
+    if (!isAdmin) await sendTG("📝 بلاغ جديد للمراجعة:\n📌 " + item.title + "\n🏛️ " + item.college + "\n👤 " + currentUser.name + " (" + currentUser.phone + " | " + currentUser.pin + ")");
     await fetchPosts();
     btn.disabled = false; btn.textContent = "إرسال البلاغ للمراجعة";
     this.reset(); document.getElementById("contact-info").value = currentUser.phone;
@@ -271,39 +358,3 @@ function render() {
 
     list.forEach(function(p) {
         const card = document.createElement("div"); card.className = "card";
-        const media = document.createElement("div"); media.className = "media";
-        const tag = document.createElement("span");
-        tag.className = !p.approved ? "tag pending" : "tag " + p.type;
-        tag.textContent = !p.approved ? "بانتظار الموافقة" : (p.type === "lost" ? "مفقود" : "تم العثور عليه");
-        const dept = document.createElement("span"); dept.className = "dept"; dept.textContent = p.college;
-        if (p.image) { const img = document.createElement("img"); img.src = p.image; media.appendChild(img); }
-        else { media.textContent = "لا توجد صورة"; }
-        media.appendChild(tag); media.appendChild(dept);
-
-        const body = document.createElement("div"); body.className = "cbody";
-        const title = document.createElement("h3"); title.className = "ctitle"; title.textContent = p.title;
-        const desc = document.createElement("p"); desc.className = "cdesc"; desc.textContent = p.desc;
-        const foot = document.createElement("div"); foot.className = "cfoot";
-        const dt = document.createElement("div"); dt.textContent = "التاريخ: " + p.date + (isAdmin && p.senderName ? " | " + p.senderName + " (" + p.senderPhone + ")" : "");
-        const acts = document.createElement("div"); acts.className = "actions";
-        const cbtn = document.createElement("button"); cbtn.className = "cbtn"; cbtn.textContent = "تواصل: " + p.contact;
-        cbtn.onclick = function() { navigator.clipboard.writeText(p.contact); toast("تم النسخ: " + p.contact); };
-        acts.appendChild(cbtn);
-
-        if (isAdmin) {
-            if (!p.approved) {
-                const abtn = document.createElement("button"); abtn.className = "abtn"; abtn.textContent = "موافقة";
-                abtn.onclick = async function() { await fetch(DB_URL + "/posts/" + p.fid + ".json", { method: "PATCH", body: JSON.stringify({ approved: true }) }); await fetchPosts(); toast("تم النشر"); };
-                acts.appendChild(abtn);
-            }
-            const dbtn = document.createElement("button"); dbtn.className = "dbtn"; dbtn.textContent = "حذف";
-            dbtn.onclick = async function() { if (confirm("حذف؟")) { await fetch(DB_URL + "/posts/" + p.fid + ".json", { method: "DELETE" }); await fetchPosts(); toast("تم الحذف"); } };
-            acts.appendChild(dbtn);
-        }
-        foot.appendChild(dt); foot.appendChild(acts); body.appendChild(title); body.appendChild(desc); body.appendChild(foot);
-        card.appendChild(media); card.appendChild(body); box.appendChild(card);
-    });
-}
-</script>
-</body>
-</html>
