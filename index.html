@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة مفقودات جامعة العين العراقية</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f4c81;
+            --secondary: #1e88e5;
+            --accent: #f59e0b;
+            --bg-dark: #0b132b;
+            --card-bg: #1c2541;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --lost-color: #ef4444;
+            --found-color: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-light); min-height: 100vh; }
+
+        /* شاشة تسجيل الدخول */
+        #login-screen {
+            position: fixed; inset: 0;
+            background: radial-gradient(circle at top right, #1e3a8a, var(--bg-dark));
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000; padding: 20px; transition: opacity 0.4s ease;
+        }
+
+        .login-box {
+            background: rgba(28, 37, 65, 0.95);
+            padding: 35px 25px; border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%; max-width: 400px; text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        }
+
+        .uni-logo {
+            width: 95px; height: 95px; background: white; border-radius: 50%;
+            margin: 0 auto 15px; display: flex; align-items: center; justify-content: center;
+            border: 3px solid var(--accent); overflow: hidden; padding: 5px;
+        }
+        .uni-logo img { width: 100%; height: 100%; object-fit: contain; }
+
+        .login-box h2 { margin-bottom: 8px; font-size: 22px; }
+        .login-box p { color: var(--text-muted); font-size: 14px; margin-bottom: 20px; }
+
+        input, select, textarea {
+            width: 100%; padding: 12px 15px; border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(11, 19, 43, 0.9); color: white;
+            font-size: 15px; outline: none; margin-bottom: 12px;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--secondary); }
+
+        .btn {
+            width: 100%; padding: 12px; border: none; border-radius: 10px;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            color: white; font-size: 16px; font-weight: 700; cursor: pointer;
+        }
+        .btn:hover { opacity: 0.9; }
+        .error-msg { color: var(--lost-color); font-size: 13px; margin-top: 10px; display: none; }
+
+        /* الواجهة الرئيسية */
+        #main-app { display: none; }
+        header {
+            background: linear-gradient(90deg, var(--card-bg), #0f294a);
+            padding: 12px 5%; display: flex; justify-content: space-between;
+            align-items: center; border-bottom: 2px solid var(--accent);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .header-brand { display: flex; align-items: center; gap: 12px; }
+        .header-logo {
+            width: 48px; height: 48px; background: white; border-radius: 50%;
+            overflow: hidden; border: 2px solid var(--accent); padding: 3px;
+        }
+        .header-logo img { width: 100%; height: 100%; object-fit: contain; }
+        .header-title h1 { font-size: 17px; }
+        .header-title span { font-size: 12px; color: var(--accent); display: block; }
+
+        .container { max-width: 1100px; margin: 25px auto; padding: 0 15px; }
+
+        /* شريط الأدوات */
+        .controls {
+            display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;
+            align-items: center; margin-bottom: 25px; background: var(--card-bg);
+            padding: 15px; border-radius: 15px;
+        }
+        .filter-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+        .filter-btn {
+            padding: 8px 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
+            background: transparent; color: var(--text-light); cursor: pointer; font-size: 14px;
+        }
+        .filter-btn.active { background: var(--secondary); border-color: var(--secondary); }
+        .add-btn {
+            background: var(--accent); color: #000; padding: 10px 18px;
+            border-radius: 10px; font-weight: 700; border: none; cursor: pointer;
+        }
+
+        .search-bar { display: flex; gap: 10px; width: 100%; margin-top: 5px; }
+        .search-bar input, .search-bar select { margin-bottom: 0; }
+
+        /* الشبكة والبطاقات */
+        .posts-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px;
+        }
+        .post-card {
+            background: var(--card-bg); border-radius: 15px; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.08); position: relative;
+            display: flex; flex-direction: column;
+        }
+        .badge {
+            position: absolute; top: 12px; right: 12px; padding: 4px 12px;
+            border-radius: 20px; font-size: 12px; font-weight: 700; color: white; z-index: 2;
+        }
+        .badge.lost { background: var(--lost-color); }
+        .badge.found { background: var(--found-color); }
+        .college-tag {
+            position: absolute; top: 12px; left: 12px; padding: 4px 10px;
+            border-radius: 8px; font-size: 11px; background: rgba(0,0,0,0.7); color: var(--accent);
+        }
+        .post-img { width: 100%; height: 190px; object-fit: cover; background: #0f172a; }
+        .post-content { padding: 18px; flex-grow: 1; display: flex; flex-direction: column; }
+        .post-title { font-size: 18px; margin-bottom: 6px; }
+        .post-desc { font-size: 14px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5; flex-grow: 1; }
+        .post-meta { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; font-size: 12px; color: var(--text-muted); }
+        .contact-box {
+            background: rgba(30, 136, 229, 0.15); color: #60a5fa;
+            padding: 8px; border-radius: 8px; margin-top: 10px; font-weight: 700; text-align: center;
+            user-select: all;
+        }
+        .delete-btn {
+            background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid var(--lost-color);
+            padding: 5px; border-radius: 6px; margin-top: 8px; cursor: pointer; font-size: 12px;
+        }
+
+        /* النافذة المنبثقة */
+        .modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+            z-index: 500; justify-content: center; align-items: center; padding: 15px;
+        }
+        .modal-content {
+            background: var(--card-bg); padding: 25px; border-radius: 15px;
+            width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .close-btn { background: none; border: none; color: white; font-size: 26px; cursor: pointer; }
+        label { display: block; margin-bottom: 5px; font-size: 13px; color: var(--text-muted); }
+        .status-bar { text-align: center; font-size: 12px; color: var(--found-color); margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. شاشة تسجيل الدخول -->
+    <div id="login-screen">
+        <div class="login-box">
+            <div class="uni-logo">
+                <!-- يمكنك استبدال الرابط برابط شعار جامعة العين الرسمي -->
+                <img src="https://alayen.edu.iq" alt="شعار جامعة العين" onerror="this.style.display='none'; this.parentElement.innerHTML='<b>جامعة العين</b>';">
+            </div>
+            <h2>جامعة العين العراقية</h2>
+            <p>أدخل رمز الدخول الخاص بطلبة الجامعة للمتابعة</p>
+            
+            <input type="password" id="access-code" placeholder="أدخل الرمز المخصص هنا...">
+            <button class="btn" onclick="checkLogin()">دخول للمنصة</button>
+            <div id="error-msg" class="error-msg">⚠️ الرمز غير صحيح! تأكد من الرمز المخصص للطلبة.</div>
+        </div>
+    </div>
+
+    <!-- 2. التطبيق الرئيسي -->
+    <div id="main-app">
+        <header>
+            <div class="header-brand">
+                <div class="header-logo">
+                    <img src="https://alayen.edu.iq" alt="شعار" onerror="this.style.display='none';">
+                </div>
+                <div class="header-title">
+                    <h1>مفقودات جامعة العين</h1>
+                    <span>المنصة الطلابية الذكية - ذي قار</span>
+                </div>
+            </div>
+            <button class="add-btn" onclick="openModal()">+ نشر بلاغ</button>
+        </header>
+
+        <div class="container">
+            <div id="db-status" class="status-bar"></div>
+
+            <div class="controls">
+                <div class="filter-btns">
+                    <button class="filter-btn active" onclick="filterPosts('all', this)">الكل</button>
+                    <button class="filter-btn" onclick="filterPosts('lost', this)">مفقودات (ضائعة)</button>
+                    <button class="filter-btn" onclick="filterPosts('found', this)">موجودات (تم العثور عليها)</button>
+                </div>
+
+                <div class="search-bar">
+                    <input type="text" id="search-input" placeholder="ابحث عن غرض (هوية، محفظة، حاسبة...)" onkeyup="applyFilters()">
+                    <select id="college-filter" onchange="applyFilters()" style="max-width: 180px;">
+                        <option value="all">كل الكليات</option>
+                        <option value="الطب البشري">الطب البشري</option>
+                        <option value="طب الأسنان">طب الأسنان</option>
+                        <option value="الصيدلة">الصيدلة</option>
+                        <option value="الهندسة">الهندسة</option>
