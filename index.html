@@ -20,8 +20,9 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
 .auth-tab.active{background:var(--card);color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,0.08)}
 .field{width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid var(--border);background:#f8fafc;color:var(--text);font-size:14px;outline:none;margin-bottom:12px;text-align:right}
 .field:focus{border-color:var(--blue);background:#fff}
-.btn{width:100%;padding:12px;border:none;border-radius:10px;background:var(--navy);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.btn{width:100%;padding:12px;border:none;border-radius:10px;background:var(--navy);color:#fff;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;display:block}
 .btn:disabled{opacity:0.6;cursor:not-allowed}
+.tg-btn{background:#0088cc}
 .msg-box{font-size:13px;margin-top:12px;padding:10px;border-radius:8px;display:none;line-height:1.5}
 .msg-err{background:#fef2f2;color:var(--lost);border:1px solid #fecaca}
 .msg-ok{background:#ecfdf5;color:var(--found);border:1px solid #a7f3d0}
@@ -83,16 +84,18 @@ header{background:var(--card);border-bottom:1px solid var(--border);padding:12px
         </div>
 
         <div id="signin-box">
-            <input type="tel" id="login-phone" class="field" placeholder="رقم هاتفك المسجل (078XXXXXXXX)" maxlength="11">
+            <input type="tel" id="login-phone" class="field" placeholder="رقم هاتفك الموثق (078XXXXXXXX)" maxlength="11">
             <input type="text" id="login-pin" class="field" placeholder="رمزك الشخصي الدائم (مثال: AY-4829)">
             <button type="button" class="btn" id="btn-signin">دخول للمنصة</button>
         </div>
 
         <div id="register-box" style="display:none">
-            <input type="text" id="reg-name" class="field" placeholder="الاسم الكامل (الثنائي أو الثلاثي)">
-            <input type="tel" id="reg-phone" class="field" placeholder="رقم الهاتف العراقي (078XXXXXXXX)" maxlength="11">
-            <input type="text" id="reg-uni-code" class="field" placeholder="رمز الجامعة العام (ALAYEN2026)">
-            <button type="button" class="btn" id="btn-register">توليد وإرسال رمزي الدائم</button>
+            <p style="font-size:13px;color:#475569;margin-bottom:14px;line-height:1.6">
+                لضمان موثوقية الحسابات ومنع الأرقام الوهمية، يتم توثيق رقم هاتفك واستلام رمز الدخول الدائم عبر بوت الجامعة الرسمي في تليجرام:
+            </p>
+            <a href="https://t.me/Alayenlostbot" target="_blank" class="btn tg-btn">
+                فتح بوت التليجرام لاستلام الرمز
+            </a>
         </div>
 
         <div id="auth-msg" class="msg-box"></div>
@@ -163,12 +166,11 @@ header{background:var(--card);border-bottom:1px solid var(--border);padding:12px
 </div>
 <div id="toast"></div>
 <script>
-const TG_TOKEN   = "8727481930:AAEuBYsn27LRr5dOqd9Ta-tOx6pKbvnt1CU";
-const TG_CHAT_ID = "8833121239";
+const TG_TOKEN   = "9106874485:AAEn2V9UdQTHYJ91v1PibxOAEAhuyJcoRSI";
+const TG_CHAT_ID = "5927569946";
 
 const DB_HOST = "alayen-lost-default-rtdb.europe-west1.firebasedatabase.app";
 const DB_URL  = "https://" + DB_HOST;
-    
 let isAdmin = false, currentFilter = "all", allPosts = [], currentUser = { name: "", phone: "", pin: "" };
 
 function showMsg(text, isOk) {
@@ -188,7 +190,6 @@ async function sendTG(text) {
     if (!TG_TOKEN || TG_TOKEN.indexOf("ضع_") !== -1) return;
     try {
         await fetch("https://" + "api.telegram.org/bot" + TG_TOKEN + "/sendMessage", {
-            
             method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ chat_id: TG_CHAT_ID, text: text })
         });
@@ -209,40 +210,6 @@ document.getElementById("tab-register").onclick = function() {
     document.getElementById("auth-msg").style.display = "none";
 };
 
-document.getElementById("btn-register").onclick = async function() {
-    const name = document.getElementById("reg-name").value.trim();
-    let phone = document.getElementById("reg-phone").value.trim();
-    const ucode = document.getElementById("reg-uni-code").value.trim().toUpperCase();
-
-    if (phone.length === 10 && phone.startsWith("7")) phone = "0" + phone;
-    if (name.length < 4) { showMsg("يرجى كتابة الاسم الكامل بشكل صحيح.", false); return; }
-    if (!/^07[3-9][0-9]{8}$/.test(phone)) { showMsg("يرجى إدخال رقم هاتف عراقي صحيح (11 رقماً).", false); return; }
-    if (ucode !== "ALAYEN2026") { showMsg("رمز الجامعة العام غير صحيح.", false); return; }
-
-    this.disabled = true; this.textContent = "جاري توليد رمزك...";
-    const checkRes = await fetch(DB_URL + "/users/" + phone + ".json");
-    const existing = await checkRes.json();
-
-    if (existing && existing.pin) {
-        this.disabled = false; this.textContent = "توليد وإرسال رمزي الدائم";
-        showMsg("هذا الرقم مسجل مسبقاً! انتقل لتبويب (لدي رمز شخصي) وأدخل رمزك الدائم.", false);
-        return;
-    }
-
-    const randomPin = "AY-" + Math.floor(1000 + Math.random() * 9000);
-    await fetch(DB_URL + "/users/" + phone + ".json", {
-        method: "PUT",
-        body: JSON.stringify({ name: name, phone: phone, pin: randomPin, blocked: false, date: new Date().toLocaleDateString("ar-IQ") })
-    });
-
-    await sendTG("🆕 تسجيل طالب جديد وطلب رمز OTP دائم:\n👤 الاسم: " + name + "\n📱 الهاتف: " + phone + "\n🔑 الرمز الدائم المولّد: " + randomPin);
-
-    this.disabled = false; this.textContent = "توليد وإرسال رمزي الدائم";
-    document.getElementById("tab-signin").click();
-    document.getElementById("login-phone").value = phone;
-    showMsg("تم إنشاء رمزك الشخصي بنجاح! رمزك الدائم هو: " + randomPin + " (احفظه للدخول دائماً، وتم إرساله للإدارة).", true);
-};
-
 document.getElementById("btn-signin").onclick = async function() {
     let phone = document.getElementById("login-phone").value.trim();
     const pin = document.getElementById("login-pin").value.trim().toUpperCase();
@@ -255,21 +222,25 @@ document.getElementById("btn-signin").onclick = async function() {
     }
 
     if (!/^07[3-9][0-9]{8}$/.test(phone) || !pin) {
-        showMsg("أدخل رقم الهاتف والرمز الشخصي الدائم.", false); return;
+        showMsg("أدخل رقم الهاتف الموثق والرمز الشخصي الدائم.", false); return;
     }
 
     this.disabled = true; this.textContent = "جاري التحقق...";
-    const res = await fetch(DB_URL + "/users/" + phone + ".json");
-    const user = await res.json();
-    this.disabled = false; this.textContent = "دخول للمنصة";
+    try {
+        const res = await fetch(DB_URL + "/users/" + phone + ".json");
+        const user = await res.json();
+        this.disabled = false; this.textContent = "دخول للمنصة";
 
-    if (!user) { showMsg("الرقم غير مسجل، اختر (طالب جديد) للحصول على رمزك.", false); return; }
-    if (user.blocked) { showMsg("تم حظر هذا الحساب لمخالفة التعليمات.", false); return; }
-    if (user.pin !== pin) { showMsg("الرمز الشخصي غير صحيح.", false); return; }
+        if (!user) { showMsg("الرقم غير موثق بعد، اضغط على (طالب جديد) لاستلام رمزك من بوت التليجرام.", false); return; }
+        if (user.blocked) { showMsg("تم حظر هذا الحساب لمخالفة التعليمات.", false); return; }
+        if (user.pin !== pin) { showMsg("الرمز الشخصي غير صحيح.", false); return; }
 
-    currentUser = user;
-    await sendTG("🔓 تسجيل دخول طالب:\n👤 " + user.name + "\n📱 " + user.phone + "\n🔑 الرمز: " + user.pin);
-    enterApp();
+        currentUser = user;
+        enterApp();
+    } catch (e) {
+        this.disabled = false; this.textContent = "دخول للمنصة";
+        showMsg("تعذر الاتصال بقاعدة البيانات، حاول مجدداً.", false);
+    }
 };
 
 function enterApp() {
@@ -383,17 +354,3 @@ function render() {
         if (isAdmin) {
             if (!p.approved) {
                 const abtn = document.createElement("button"); abtn.className = "abtn"; abtn.textContent = "موافقة";
-                abtn.onclick = async function() { await fetch(DB_URL + "/posts/" + p.fid + ".json", { method: "PATCH", body: JSON.stringify({ approved: true }) }); await fetchPosts(); toast("تم النشر"); };
-                acts.appendChild(abtn);
-            }
-            const dbtn = document.createElement("button"); dbtn.className = "dbtn"; dbtn.textContent = "حذف";
-            dbtn.onclick = async function() { if (confirm("حذف؟")) { await fetch(DB_URL + "/posts/" + p.fid + ".json", { method: "DELETE" }); await fetchPosts(); toast("تم الحذف"); } };
-            acts.appendChild(dbtn);
-        }
-        foot.appendChild(dt); foot.appendChild(acts); body.appendChild(title); body.appendChild(desc); body.appendChild(foot);
-        card.appendChild(media); card.appendChild(body); box.appendChild(card);
-    });
-}
-</script>
-</body>
-</html>
