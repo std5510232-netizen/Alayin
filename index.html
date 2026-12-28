@@ -143,69 +143,45 @@ header{background:var(--card);border-bottom:1px solid var(--border);padding:12px
 </div>
 <div id="toast"></div>
 <script>
-// ==========================================
-// ضع توكن بوت التليجرام ورقم حسابك هنا:
 const TG_TOKEN   = "ضع_توكن_البوت_هنا";
 const TG_CHAT_ID = "ضع_رقم_حسابك_هنا";
-// ==========================================
 
-const DB_HOST = "alayen-lost-default-rtdb.europe-west1.firebasedatabase.app";
-const DB_URL = "https://" + DB_HOST;
-let isAdmin = false;
-let currentFilter = "all";
-let allPosts = [];
-let currentUser = { name: "", phone: "" };
+const DB_URL = "https://firebasedatabase.app";
+let isAdmin = false, currentFilter = "all", allPosts = [], currentUser = { name: "", phone: "" };
 
 function toast(msg) {
     const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.classList.add("show");
+    t.textContent = msg; t.classList.add("show");
     setTimeout(function() { t.classList.remove("show"); }, 3500);
 }
 
-async function sendTelegramAlert(text) {
-    if (!TG_TOKEN || TG_TOKEN.includes("ضع_توكن")) return;
+async function sendTG(text) {
+    if (!TG_TOKEN || TG_TOKEN.indexOf("ضع_") !== -1) return;
     try {
         await fetch("https://telegram.org" + TG_TOKEN + "/sendMessage", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
+            method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ chat_id: TG_CHAT_ID, text: text })
         });
     } catch (e) {}
 }
 
-async function doLogin() {
+document.getElementById("login-btn").onclick = async function() {
     const name = document.getElementById("user-fullname").value.trim();
-    const phone = document.getElementById("user-phone").value.trim();
+    let phone = document.getElementById("user-phone").value.trim();
     const code = document.getElementById("access-code").value.trim().toUpperCase();
     const err = document.getElementById("error-msg");
 
-    if (name.length < 5) {
-        err.textContent = "يرجى كتابة الاسم الكامل بشكل صحيح.";
-        err.style.display = "block"; return;
-    }
-    if (!/^07[3-9][0-9]{8}$/.test(phone)) {
-        err.textContent = "يرجى إدخال رقم هاتف عراقي صحيح مكون من 11 رقماً.";
-        err.style.display = "block"; return;
-    }
-    if (code !== "ALAYEN2026" && code !== "ADMIN2026") {
-        err.textContent = "رمز الدخول الجامعي غير صحيح.";
-        err.style.display = "block"; return;
-    }
+    if (phone.length === 10 && phone.startsWith("7")) phone = "0" + phone;
 
-    const btn = document.getElementById("login-btn");
-    btn.disabled = true; btn.textContent = "جاري التحقق والتسجيل...";
+    if (name.length < 4) { err.textContent = "يرجى كتابة الاسم الكامل."; err.style.display = "block"; return; }
+    if (!/^07[3-9][0-9]{8}$/.test(phone)) { err.textContent = "أدخل رقم هاتف عراقي صحيح (11 رقماً يبدأ بـ 07)."; err.style.display = "block"; return; }
+    if (code !== "ALAYEN2026" && code !== "ADMIN2026") { err.textContent = "رمز الدخول الجامعي غير صحيح."; err.style.display = "block"; return; }
 
+    this.disabled = true; this.textContent = "جاري الدخول...";
     currentUser = { name: name, phone: phone };
     isAdmin = (code === "ADMIN2026");
 
-    const now = new Date().toLocaleString("ar-IQ");
-    const logMsg = "🔔 دخول جديد لبوابة المفقودات:\n" +
-                   "👤 الاسم: " + name + "\n" +
-                   "📱 الهاتف: " + phone + "\n" +
-                   "🔑 الصفة: " + (isAdmin ? "مشرف (Admin)" : "طالب") + "\n" +
-                   "🕒 الوقت: " + now;
-    await sendTelegramAlert(logMsg);
+    await sendTG("🔔 دخول جديد:\n👤 الاسم: " + name + "\n📱 الهاتف: " + phone + "\n🔑 الصفة: " + (isAdmin ? "مشرف" : "طالب"));
 
     document.getElementById("welcome-user").textContent = "مرحباً: " + name;
     document.getElementById("contact-info").value = phone;
@@ -216,23 +192,19 @@ async function doLogin() {
     document.getElementById("login-screen").style.display = "none";
     document.getElementById("main-app").style.display = "block";
     fetchPosts();
-}
+};
 
-document.getElementById("login-btn").onclick = doLogin;
 document.getElementById("open-modal-btn").onclick = function() { document.getElementById("post-modal").style.display = "flex"; };
 document.getElementById("close-modal-btn").onclick = function() { document.getElementById("post-modal").style.display = "none"; };
+document.getElementById("search-input").onkeyup = render;
+document.getElementById("college-filter").onchange = render;
 
-document.querySelectorAll(".tab").forEach(function(btn) {
-    btn.onclick = function() {
-        document.querySelectorAll(".tab").forEach(function(b) { b.classList.remove("active"); });
-        btn.classList.add("active");
-        currentFilter = btn.getAttribute("data-type");
-        filterAndRender();
+document.querySelectorAll(".tab").forEach(function(b) {
+    b.onclick = function() {
+        document.querySelectorAll(".tab").forEach(function(x) { x.classList.remove("active"); });
+        b.classList.add("active"); currentFilter = b.getAttribute("data-type"); render();
     };
 });
-
-document.getElementById("search-input").onkeyup = filterAndRender;
-document.getElementById("college-filter").onchange = filterAndRender;
 
 async function fetchPosts() {
     const st = document.getElementById("db-status");
@@ -240,35 +212,28 @@ async function fetchPosts() {
         const res = await fetch(DB_URL + "/posts.json");
         const data = await res.json();
         allPosts = data ? Object.keys(data).map(function(k) { return Object.assign({ fid: k }, data[k]); }).reverse() : [];
-        st.textContent = "متصل بقاعدة البيانات المباشرة";
-        st.style.color = "#059669";
-    } catch (e) {
-        st.textContent = "تعذر الاتصال بالسيرفر";
-        st.style.color = "#dc2626";
-    }
-    const approved = allPosts.filter(function(p) { return p.approved === true; });
-    const pending = allPosts.filter(function(p) { return !p.approved; });
+        st.textContent = "متصل بقاعدة البيانات المباشرة"; st.style.color = "#059669";
+    } catch (e) { st.textContent = "تعذر الاتصال"; st.style.color = "#dc2626"; }
 
-    document.getElementById("st-all").textContent = approved.length;
-    document.getElementById("st-lost").textContent = approved.filter(function(p) { return p.type === "lost"; }).length;
-    document.getElementById("st-found").textContent = approved.filter(function(p) { return p.type === "found"; }).length;
-    document.getElementById("pending-tab").textContent = "قيد المراجعة (" + pending.length + ")";
-    filterAndRender();
+    const app = allPosts.filter(function(p) { return p.approved === true; });
+    const pen = allPosts.filter(function(p) { return !p.approved; });
+    document.getElementById("st-all").textContent = app.length;
+    document.getElementById("st-lost").textContent = app.filter(function(p) { return p.type === "lost"; }).length;
+    document.getElementById("st-found").textContent = app.filter(function(p) { return p.type === "found"; }).length;
+    document.getElementById("pending-tab").textContent = "قيد المراجعة (" + pen.length + ")";
+    render();
 }
 
 function compress(file) {
-    return new Promise(function(resolve) {
-        const r = new FileReader();
-        r.readAsDataURL(file);
+    return new Promise(function(res) {
+        const r = new FileReader(); r.readAsDataURL(file);
         r.onload = function(e) {
-            const img = new Image();
-            img.src = e.target.result;
+            const img = new Image(); img.src = e.target.result;
             img.onload = function() {
-                const c = document.createElement("canvas");
-                const s = 600 / img.width;
+                const c = document.createElement("canvas"), s = 600 / img.width;
                 c.width = 600; c.height = img.height * s;
                 c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-                resolve(c.toDataURL("image/jpeg", 0.7));
+                res(c.toDataURL("image/jpeg", 0.7));
             };
         };
     });
@@ -276,97 +241,69 @@ function compress(file) {
 
 document.getElementById("post-form").onsubmit = async function(e) {
     e.preventDefault();
-    const btn = document.getElementById("submit-btn");
-    btn.disabled = true; btn.textContent = "جاري الإرسال...";
+    const btn = document.getElementById("submit-btn"); btn.disabled = true; btn.textContent = "جاري الإرسال...";
     const f = document.getElementById("item-image").files[0];
-    const imgData = f ? await compress(f) : null;
-
     const item = {
-        type: document.getElementById("post-type").value,
-        college: document.getElementById("post-college").value,
-        title: document.getElementById("item-name").value,
-        desc: document.getElementById("item-desc").value,
-        contact: document.getElementById("contact-info").value,
-        senderName: currentUser.name,
-        senderPhone: currentUser.phone,
-        approved: isAdmin ? true : false,
-        image: imgData,
+        type: document.getElementById("post-type").value, college: document.getElementById("post-college").value,
+        title: document.getElementById("item-name").value, desc: document.getElementById("item-desc").value,
+        contact: document.getElementById("contact-info").value, senderName: currentUser.name,
+        senderPhone: currentUser.phone, approved: isAdmin, image: f ? await compress(f) : null,
         date: new Date().toLocaleDateString("ar-IQ")
     };
-
     await fetch(DB_URL + "/posts.json", { method: "POST", body: JSON.stringify(item) });
-
-    if (!isAdmin) {
-        const postAlert = "📝 بلاغ جديد بانتظار موافقتك:\n" +
-                          "📌 الغرض: " + item.title + " (" + (item.type === "lost" ? "مفقود" : "موجود") + ")\n" +
-                          "🏛️ الكلية: " + item.college + "\n" +
-                          "📄 الوصف: " + item.desc + "\n" +
-                          "👤 الناشر: " + currentUser.name + "\n" +
-                          "📱 رقم الناشر: " + currentUser.phone;
-        await sendTelegramAlert(postAlert);
-    }
-
+    if (!isAdmin) await sendTG("📝 بلاغ جديد للمراجعة:\n📌 " + item.title + "\n🏛️ " + item.college + "\n👤 " + currentUser.name + " (" + currentUser.phone + ")");
     await fetchPosts();
     btn.disabled = false; btn.textContent = "إرسال البلاغ للمراجعة";
-    document.getElementById("post-form").reset();
-    document.getElementById("contact-info").value = currentUser.phone;
+    this.reset(); document.getElementById("contact-info").value = currentUser.phone;
     document.getElementById("post-modal").style.display = "none";
-    toast(isAdmin ? "تم نشر البلاغ مباشرة" : "تم استلام بلاغك وسيظهر فور موافقة الإدارة");
+    toast(isAdmin ? "تم النشر مباشرة" : "تم إرسال بلاغك للمراجعة");
 };
 
-function filterAndRender() {
-    const q = document.getElementById("search-input").value.toLowerCase();
-    const col = document.getElementById("college-filter").value;
-
+function render() {
+    const q = document.getElementById("search-input").value.toLowerCase(), col = document.getElementById("college-filter").value;
     const list = allPosts.filter(function(p) {
         if (currentFilter === "pending") return !p.approved;
         if (!p.approved) return false;
-        return (currentFilter === "all" || p.type === currentFilter) &&
-               (col === "all" || p.college === col) &&
-               (p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+        return (currentFilter === "all" || p.type === currentFilter) && (col === "all" || p.college === col) && (p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
     });
-
-    const box = document.getElementById("posts-container");
-    box.innerHTML = "";
-    if (list.length === 0) {
-        const empty = document.createElement("p");
-        empty.style.cssText = "grid-column:1/-1;text-align:center;color:#64748b;padding:40px";
-        empty.textContent = "لا توجد بلاغات في هذا القسم حالياً.";
-        box.appendChild(empty);
-        return;
-    }
+    const box = document.getElementById("posts-container"); box.innerHTML = "";
+    if (!list.length) { box.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#64748b;padding:40px">لا توجد بلاغات هنا.</p>'; return; }
 
     list.forEach(function(p) {
         const card = document.createElement("div"); card.className = "card";
         const media = document.createElement("div"); media.className = "media";
         const tag = document.createElement("span");
-        if (!p.approved) {
-            tag.className = "tag pending"; tag.textContent = "بانتظار الموافقة";
-        } else {
-            tag.className = "tag " + p.type;
-            tag.textContent = p.type === "lost" ? "مفقود" : "تم العثور عليه";
-        }
+        tag.className = !p.approved ? "tag pending" : "tag " + p.type;
+        tag.textContent = !p.approved ? "بانتظار الموافقة" : (p.type === "lost" ? "مفقود" : "تم العثور عليه");
         const dept = document.createElement("span"); dept.className = "dept"; dept.textContent = p.college;
-        if (p.image) {
-            const img = document.createElement("img"); img.src = p.image; media.appendChild(img);
-        } else {
-            media.textContent = "لا توجد صورة مرفقة";
-        }
+        if (p.image) { const img = document.createElement("img"); img.src = p.image; media.appendChild(img); }
+        else { media.textContent = "لا توجد صورة"; }
         media.appendChild(tag); media.appendChild(dept);
 
         const body = document.createElement("div"); body.className = "cbody";
         const title = document.createElement("h3"); title.className = "ctitle"; title.textContent = p.title;
         const desc = document.createElement("p"); desc.className = "cdesc"; desc.textContent = p.desc;
         const foot = document.createElement("div"); foot.className = "cfoot";
-        const dt = document.createElement("div");
-        dt.textContent = "التاريخ: " + p.date + (isAdmin && p.senderName ? " | الناشر: " + p.senderName + " (" + p.senderPhone + ")" : "");
-
+        const dt = document.createElement("div"); dt.textContent = "التاريخ: " + p.date + (isAdmin && p.senderName ? " | " + p.senderName + " (" + p.senderPhone + ")" : "");
         const acts = document.createElement("div"); acts.className = "actions";
-        const cbtn = document.createElement("button"); cbtn.className = "cbtn";
-        cbtn.textContent = "تواصل: " + p.contact;
-        cbtn.onclick = function() {
-            navigator.clipboard.writeText(p.contact);
-            toast("تم نسخ وسيلة التواصل: " + p.contact);
-        };
+        const cbtn = document.createElement("button"); cbtn.className = "cbtn"; cbtn.textContent = "تواصل: " + p.contact;
+        cbtn.onclick = function() { navigator.clipboard.writeText(p.contact); toast("تم النسخ: " + p.contact); };
         acts.appendChild(cbtn);
 
+        if (isAdmin) {
+            if (!p.approved) {
+                const abtn = document.createElement("button"); abtn.className = "abtn"; abtn.textContent = "موافقة";
+                abtn.onclick = async function() { await fetch(DB_URL + "/posts/" + p.fid + ".json", { method: "PATCH", body: JSON.stringify({ approved: true }) }); await fetchPosts(); toast("تم النشر"); };
+                acts.appendChild(abtn);
+            }
+            const dbtn = document.createElement("button"); dbtn.className = "dbtn"; dbtn.textContent = "حذف";
+            dbtn.onclick = async function() { if (confirm("حذف؟")) { await fetch(DB_URL + "/posts/" + p.fid + ".json", { method: "DELETE" }); await fetchPosts(); toast("تم الحذف"); } };
+            acts.appendChild(dbtn);
+        }
+        foot.appendChild(dt); foot.appendChild(acts); body.appendChild(title); body.appendChild(desc); body.appendChild(foot);
+        card.appendChild(media); card.appendChild(body); box.appendChild(card);
+    });
+}
+</script>
+</body>
+</html>
