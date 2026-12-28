@@ -3,97 +3,231 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>منصة مفقودات جامعة العين العراقية</title>
+<title>بوابة المفقودات | جامعة العين العراقية</title>
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
-:root { --primary: #0f4c81; --secondary: #1e88e5; --accent: #f59e0b; --bg: #0b132b; --card: #1c2541; --text: #f8fafc; --muted: #94a3b8; --lost: #ef4444; --found: #10b981; }
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
-body { background: var(--bg); color: var(--text); min-height: 100vh; }
-#login-screen { position: fixed; inset: 0; background: radial-gradient(circle at top right, #1e3a8a, var(--bg)); display: flex; justify-content: center; align-items: center; z-index: 1000; padding: 20px; }
-.login-box { background: rgba(28, 37, 65, 0.95); padding: 35px 25px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); width: 100%; max-width: 400px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
-.uni-logo { width: 95px; height: 95px; background: white; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; border: 3px solid var(--accent); overflow: hidden; padding: 5px; color: var(--primary); font-weight: 900; font-size: 15px; }
-.uni-logo img { width: 100%; height: 100%; object-fit: contain; }
-.login-box h2 { margin-bottom: 8px; font-size: 22px; }
-.login-box p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
-input, select, textarea { width: 100%; padding: 12px 15px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); background: rgba(11,19,43,0.9); color: white; font-size: 15px; outline: none; margin-bottom: 12px; }
-.btn { width: 100%; padding: 12px; border: none; border-radius: 10px; background: linear-gradient(135deg, var(--secondary), var(--primary)); color: white; font-size: 16px; font-weight: 700; cursor: pointer; }
-.error-msg { color: var(--lost); font-size: 13px; margin-top: 10px; display: none; }
+:root {
+    --navy: #0a2540;
+    --blue: #1d4ed8;
+    --gold: #d97706;
+    --bg: #f3f5f8;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text-main: #0f172a;
+    --text-sub: #475569;
+    --lost: #dc2626;
+    --lost-bg: #fef2f2;
+    --found: #059669;
+    --found-bg: #ecfdf5;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'IBM Plex Sans Arabic', sans-serif; }
+body { background: var(--bg); color: var(--text-main); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+/* شاشة الدخول */
+#login-screen {
+    position: fixed; inset: 0; background: #eef2f6;
+    background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 24px 24px;
+    display: flex; justify-content: center; align-items: center; z-index: 1000; padding: 20px;
+}
+.login-card {
+    background: var(--surface); padding: 40px 32px; border-radius: 16px;
+    border: 1px solid var(--border); width: 100%; max-width: 410px;
+    text-align: center; box-shadow: 0 12px 32px -4px rgba(10, 37, 64, 0.08);
+}
+.logo-wrap {
+    width: 88px; height: 88px; margin: 0 auto 18px; border-radius: 50%;
+    border: 2px solid var(--border); padding: 6px; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--navy); font-weight: 700; font-size: 14px;
+}
+.logo-wrap img { width: 100%; height: 100%; object-fit: contain; }
+.login-card h1 { font-size: 20px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+.login-card p { font-size: 14px; color: var(--text-sub); margin-bottom: 24px; line-height: 1.5; }
+
+.field {
+    width: 100%; padding: 12px 14px; border-radius: 10px; border: 1.5px solid var(--border);
+    background: #f8fafc; color: var(--text-main); font-size: 15px; outline: none;
+    transition: all 0.2s ease; margin-bottom: 14px;
+}
+.field:focus { border-color: var(--blue); background: #fff; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1); }
+
+.primary-btn {
+    width: 100%; padding: 12px; border: none; border-radius: 10px;
+    background: var(--navy); color: #fff; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.primary-btn:hover { background: #163a5f; transform: translateY(-1px); }
+.primary-btn:active { transform: translateY(0); }
+.err-text { color: var(--lost); font-size: 13px; margin-top: 12px; display: none; font-weight: 500; }
+
+/* الهيدر */
 #main-app { display: none; }
-header { background: linear-gradient(90deg, var(--card), #0f294a); padding: 12px 5%; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--accent); position: sticky; top: 0; z-index: 100; }
-.header-brand { display: flex; align-items: center; gap: 12px; }
-.header-logo { width: 48px; height: 48px; background: white; border-radius: 50%; overflow: hidden; border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; color: var(--primary); font-weight: 900; font-size: 11px; }
-.header-logo img { width: 100%; height: 100%; object-fit: contain; }
-.header-title h1 { font-size: 17px; }
-.header-title span { font-size: 12px; color: var(--accent); display: block; }
-.container { max-width: 1100px; margin: 20px auto; padding: 0 15px; }
-.status-bar { text-align: center; font-size: 12px; color: var(--found); margin-bottom: 12px; }
-.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
-.stat-card { background: var(--card); padding: 12px; border-radius: 12px; text-align: center; border: 1px solid rgba(255,255,255,0.06); }
-.stat-card b { font-size: 20px; display: block; }
-.stat-card span { font-size: 12px; color: var(--muted); }
-.controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 20px; background: var(--card); padding: 15px; border-radius: 15px; }
-.filter-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-.filter-btn { padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: transparent; color: var(--text); cursor: pointer; font-size: 14px; }
-.filter-btn.active { background: var(--secondary); border-color: var(--secondary); }
-.add-btn { background: var(--accent); color: #000; padding: 10px 16px; border-radius: 10px; font-weight: 700; border: none; cursor: pointer; }
-.search-bar { display: flex; gap: 10px; width: 100%; margin-top: 5px; }
-.search-bar input, .search-bar select { margin-bottom: 0; }
-.posts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
-.post-card { background: var(--card); border-radius: 15px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); position: relative; display: flex; flex-direction: column; }
-.badge { position: absolute; top: 12px; right: 12px; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; color: white; z-index: 2; }
-.badge.lost { background: var(--lost); }
-.badge.found { background: var(--found); }
-.college-tag { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 8px; font-size: 11px; background: rgba(0,0,0,0.75); color: var(--accent); }
-.post-img { width: 100%; height: 190px; object-fit: cover; background: #0f172a; }
-.post-content { padding: 16px; flex-grow: 1; display: flex; flex-direction: column; }
-.post-title { font-size: 18px; margin-bottom: 6px; }
-.post-desc { font-size: 14px; color: var(--muted); margin-bottom: 12px; line-height: 1.5; flex-grow: 1; }
-.post-meta { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; font-size: 12px; color: var(--muted); }
-.contact-box { background: rgba(30,136,229,0.15); color: #60a5fa; padding: 8px; border-radius: 8px; margin-top: 10px; font-weight: 700; text-align: center; cursor: pointer; }
-.delete-btn { width: 100%; background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid var(--lost); padding: 6px; border-radius: 6px; margin-top: 8px; cursor: pointer; font-size: 12px; }
-.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 500; justify-content: center; align-items: center; padding: 15px; }
-.modal-content { background: var(--card); padding: 22px; border-radius: 15px; width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; }
-.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-.close-btn { background: none; border: none; color: white; font-size: 26px; cursor: pointer; }
-label { display: block; margin-bottom: 5px; font-size: 13px; color: var(--muted); }
+header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 12px 5%; display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 100;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-logo {
+    width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border);
+    padding: 3px; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--navy); overflow: hidden;
+}
+.brand-logo img { width: 100%; height: 100%; object-fit: contain; }
+.brand-info h2 { font-size: 16px; font-weight: 700; color: var(--navy); }
+.brand-info span { font-size: 12px; color: var(--text-sub); display: block; }
+
+.new-post-btn {
+    background: var(--blue); color: #fff; border: none; padding: 9px 16px;
+    border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 6px; transition: 0.2s;
+}
+.new-post-btn:hover { background: #1e40af; }
+
+/* المحتوى والإحصائيات */
+.wrapper { max-width: 1120px; margin: 24px auto; padding: 0 16px; }
+.top-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-size: 12px; color: var(--text-sub); }
+.sync-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--found); }
+
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+.stat-box { background: var(--surface); padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border); }
+.stat-box span { font-size: 12px; color: var(--text-sub); display: block; margin-bottom: 4px; }
+.stat-box strong { font-size: 22px; font-weight: 700; color: var(--navy); }
+
+/* شريط التصفية */
+.toolbar {
+    background: var(--surface); padding: 14px; border-radius: 12px;
+    border: 1px solid var(--border); margin-bottom: 22px;
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+}
+.tabs { display: flex; background: var(--bg); padding: 4px; border-radius: 9px; gap: 4px; }
+.tab-btn {
+    padding: 7px 14px; border: none; background: transparent; border-radius: 7px;
+    font-size: 13px; font-weight: 600; color: var(--text-sub); cursor: pointer; transition: 0.2s;
+}
+.tab-btn.active { background: var(--surface); color: var(--navy); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.filters-right { display: flex; gap: 8px; flex-grow: 1; max-width: 480px; }
+.filters-right .field { margin-bottom: 0; padding: 9px 12px; font-size: 14px; }
+
+/* شبكة البطاقات */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+.card {
+    background: var(--surface); border-radius: 14px; border: 1px solid var(--border);
+    overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.06); }
+.card-media { position: relative; height: 185px; background: #f1f5f9; border-bottom: 1px solid var(--border); }
+.card-media img { width: 100%; height: 100%; object-fit: cover; }
+.no-img { height: 100%; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 13px; }
+.status-tag {
+    position: absolute; top: 12px; right: 12px; padding: 4px 10px; border-radius: 6px;
+    font-size: 12px; font-weight: 600;
+}
+.status-tag.lost { background: var(--lost-bg); color: var(--lost); border: 1px solid #fecaca; }
+.status-tag.found { background: var(--found-bg); color: var(--found); border: 1px solid #a7f3d0; }
+.dept-tag {
+    position: absolute; bottom: 10px; right: 12px; background: rgba(15, 23, 42, 0.78);
+    color: #fff; padding: 3px 9px; border-radius: 5px; font-size: 11px; backdrop-filter: blur(4px);
+}
+.card-body { padding: 16px; flex-grow: 1; display: flex; flex-direction: column; }
+.card-title { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+.card-desc { font-size: 14px; color: var(--text-sub); line-height: 1.55; margin-bottom: 14px; flex-grow: 1; }
+.card-footer { border-top: 1px solid var(--border); padding-top: 12px; }
+.date-row { font-size: 12px; color: #64748b; margin-bottom: 10px; display: flex; justify-content: space-between; }
+.action-row { display: flex; gap: 8px; }
+.contact-btn {
+    flex-grow: 1; background: #eff6ff; color: var(--blue); border: 1px solid #bfdbfe;
+    padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: 0.2s; text-align: center;
+}
+.contact-btn:hover { background: #dbeafe; }
+.del-btn {
+    background: var(--lost-bg); color: var(--lost); border: 1px solid #fecaca;
+    padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+
+/* النافذة المنبثقة */
+.modal {
+    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px); z-index: 500; justify-content: center; align-items: center; padding: 16px;
+}
+.modal-box {
+    background: var(--surface); padding: 24px; border-radius: 16px; width: 100%;
+    max-width: 460px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+.modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+.modal-top h3 { font-size: 17px; color: var(--navy); }
+.close-x { background: none; border: none; font-size: 22px; color: var(--text-sub); cursor: pointer; }
+.lbl { display: block; font-size: 13px; font-weight: 600; color: var(--text-main); margin-bottom: 5px; }
+#img-preview { width: 100%; max-height: 140px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; display: none; border: 1px solid var(--border); }
+
+/* إشعار Toast */
+#toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--navy); color: #fff; padding: 10px 20px; border-radius: 10px;
+    font-size: 13px; font-weight: 500; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    transition: transform 0.3s ease; z-index: 2000;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
+
 <div id="login-screen">
-    <div class="login-box">
-        <div class="uni-logo"><img src="logo.png" alt="شعار جامعة العين" onerror="this.style.display='none'; this.parentElement.innerText='جامعة العين';"></div>
-        <h2>جامعة العين العراقية</h2>
-        <p>أدخل رمز الدخول الخاص بطلبة الجامعة للمتابعة</p>
-        <input type="text" id="access-code" placeholder="أدخل الرمز المخصص هنا..." autocomplete="off">
-        <button type="button" class="btn" id="login-btn" onclick="checkLogin()">دخول للمنصة</button>
-        <div id="error-msg" class="error-msg">⚠️ الرمز غير صحيح! تأكد من كتابة الرمز بشكل صحيح.</div>
+    <div class="login-card">
+        <div class="logo-wrap">
+            <img src="logo.png" alt="شعار جامعة العين" onerror="this.style.display='none'; this.parentElement.innerText='جامعة العين';">
+        </div>
+        <h1>بوابة المفقودات الجامعية</h1>
+        <p>جامعة العين العراقية — نظام الإبلاغ واسترجاع المقتنيات الخاصة بالطلبة</p>
+        <input type="text" id="access-code" class="field" placeholder="أدخل رمز الدخول الجامعي" autocomplete="off">
+        <button type="button" class="primary-btn" id="login-btn" onclick="checkLogin()">
+            <span>متابعة الدخول</span>
+        </button>
+        <div id="error-msg" class="err-text">الرمز المدخل غير مطابق، يرجى التحقق والمحاولة مجدداً.</div>
     </div>
 </div>
 <div id="main-app">
     <header>
-        <div class="header-brand">
-            <div class="header-logo"><img src="logo.png" alt="شعار" onerror="this.style.display='none'; this.parentElement.innerText='العين';"></div>
-            <div class="header-title"><h1>مفقودات جامعة العين</h1><span>المنصة الطلابية الذكية - ذي قار</span></div>
-        </div>
-        <button type="button" class="add-btn" onclick="openModal()">+ نشر بلاغ</button>
-    </header>
-    <div class="container">
-        <div id="db-status" class="status-bar">جاري الاتصال بالسحابة...</div>
-        <div class="stats-row">
-            <div class="stat-card"><b id="stat-total" style="color:var(--accent)">0</b><span>إجمالي البلاغات</span></div>
-            <div class="stat-card"><b id="stat-lost" style="color:var(--lost)">0</b><span>مفقودات</span></div>
-            <div class="stat-card"><b id="stat-found" style="color:var(--found)">0</b><span>موجودات</span></div>
-        </div>
-        <div class="controls">
-            <div class="filter-btns">
-                <button type="button" class="filter-btn active" onclick="filterPosts('all', this)">الكل</button>
-                <button type="button" class="filter-btn" onclick="filterPosts('lost', this)">مفقودات (ضائعة)</button>
-                <button type="button" class="filter-btn" onclick="filterPosts('found', this)">موجودات (تم العثور عليها)</button>
+        <div class="brand">
+            <div class="brand-logo">
+                <img src="logo.png" alt="شعار" onerror="this.style.display='none'; this.parentElement.innerText='العين';">
             </div>
-            <div class="search-bar">
-                <input type="text" id="search-input" placeholder="ابحث عن غرض..." onkeyup="applyFilters()">
-                <select id="college-filter" onchange="applyFilters()" style="max-width: 170px;">
-                    <option value="all">كل الكليات</option>
+            <div class="brand-info">
+                <h2>مفقودات جامعة العين</h2>
+                <span>ذي قار — البوابة الطلابية الموحدة</span>
+            </div>
+        </div>
+        <button type="button" class="new-post-btn" onclick="openModal()">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <span>إضافة بلاغ</span>
+        </button>
+    </header>
+
+    <div class="wrapper">
+        <div class="top-meta">
+            <div class="sync-pill"><span class="dot" id="sync-dot"></span><span id="db-status">جاري المزامنة...</span></div>
+            <span id="role-badge">وضع الطالب</span>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box"><span>إجمالي البلاغات</span><strong id="stat-total">0</strong></div>
+            <div class="stat-box"><span>مفقودات</span><strong id="stat-lost" style="color:var(--lost)">0</strong></div>
+            <div class="stat-box"><span>تم العثور عليها</span><strong id="stat-found" style="color:var(--found)">0</strong></div>
+        </div>
+
+        <div class="toolbar">
+            <div class="tabs">
+                <button type="button" class="tab-btn active" onclick="filterPosts('all', this)">الجميع</button>
+                <button type="button" class="tab-btn" onclick="filterPosts('lost', this)">مفقودات</button>
+                <button type="button" class="tab-btn" onclick="filterPosts('found', this)">موجودات</button>
+            </div>
+            <div class="filters-right">
+                <input type="text" id="search-input" class="field" placeholder="بحث بالاسم أو الوصف..." onkeyup="applyFilters()">
+                <select id="college-filter" class="field" onchange="applyFilters()" style="max-width: 165px;">
+                    <option value="all">جميع الكليات</option>
                     <option value="الطب البشري">الطب البشري</option>
                     <option value="طب الأسنان">طب الأسنان</option>
                     <option value="الصيدلة">الصيدلة</option>
@@ -101,46 +235,81 @@ label { display: block; margin-bottom: 5px; font-size: 13px; color: var(--muted)
                     <option value="التقنيات الصحية">التقنيات الصحية</option>
                     <option value="القانون">القانون</option>
                     <option value="التربية والعلوم">التربية والعلوم</option>
-                    <option value="أخرى / الكافتيريا">أخرى / الكافتيريا</option>
+                    <option value="مرافق الجامعة">مرافق الجامعة</option>
                 </select>
             </div>
         </div>
-        <div class="posts-grid" id="posts-container"></div>
+
+        <div class="grid" id="posts-container"></div>
     </div>
 </div>
 
 <div class="modal" id="post-modal">
-    <div class="modal-content">
-        <div class="modal-header"><h3>نشر بلاغ جديد</h3><button type="button" class="close-btn" onclick="closeModal()">&times;</button></div>
+    <div class="modal-box">
+        <div class="modal-top">
+            <h3>تسجيل بلاغ جديد</h3>
+            <button type="button" class="close-x" onclick="closeModal()">&times;</button>
+        </div>
         <form id="post-form" onsubmit="addPost(event)">
-            <label>نوع البلاغ:</label>
-            <select id="post-type" required><option value="lost">فقدت غرضاً (مفقودات)</option><option value="found">عثرت على غرض (موجودات)</option></select>
-            <label>الكلية / الموقع:</label>
-            <select id="post-college" required>
-                <option value="الهندسة">كلية الهندسة</option><option value="الطب البشري">كلية الطب البشري</option><option value="طب الأسنان">كلية طب الأسنان</option><option value="الصيدلة">كلية الصيدلة</option><option value="التقنيات الصحية">كلية التقنيات الصحية</option><option value="القانون">كلية القانون</option><option value="التربية والعلوم">كلية التربية / العلوم</option><option value="أخرى / الكافتيريا">الكافتيريا / الحدائق / أخرى</option>
+            <label class="lbl">تصنيف البلاغ</label>
+            <select id="post-type" class="field" required>
+                <option value="lost">فقدت غرضاً (مفقودات)</option>
+                <option value="found">عثرت على غرض (موجودات)</option>
             </select>
-            <label>اسم الغرض:</label><input type="text" id="item-name" placeholder="مثال: هوية جامعية باسم علي حسن" required>
-            <label>التفاصيل:</label><textarea id="item-desc" rows="3" placeholder="اذكر تفاصيل الغرض ومكان فقدانه أو العثور عليه..." required></textarea>
-            <label>صورة الغرض (اختياري):</label><input type="file" id="item-image" accept="image/*">
-            <label>معلومات التواصل (تليجرام أو رقم هاتف):</label><input type="text" id="contact-info" placeholder="مثال: @username أو 0780XXXXXXX" required>
-            <button type="submit" class="btn" id="submit-btn">نشر الإعلان الآن</button>
+
+            <label class="lbl">الكلية أو الموقع</label>
+            <select id="post-college" class="field" required>
+                <option value="الهندسة">كلية الهندسة</option>
+                <option value="الطب البشري">كلية الطب البشري</option>
+                <option value="طب الأسنان">كلية طب الأسنان</option>
+                <option value="الصيدلة">كلية الصيدلة</option>
+                <option value="التقنيات الصحية">كلية التقنيات الصحية</option>
+                <option value="القانون">كلية القانون</option>
+                <option value="التربية والعلوم">كلية التربية والعلوم</option>
+                <option value="مرافق الجامعة">الكافتيريا / الحدائق / الاستعلامات</option>
+            </select>
+
+            <label class="lbl">اسم الغرض</label>
+            <input type="text" id="item-name" class="field" placeholder="مثال: هوية جامعية، حاسبة علمية، محفظة" required>
+
+            <label class="lbl">تفاصيل إضافية</label>
+            <textarea id="item-desc" class="field" rows="3" placeholder="اذكر علامة مميزة أو المكان التقريبي داخل البناية..." required></textarea>
+
+            <label class="lbl">إرفاق صورة (اختياري)</label>
+            <input type="file" id="item-image" class="field" accept="image/*" onchange="previewFile(this)">
+            <img id="img-preview" alt="معاينة">
+
+            <label class="lbl">وسيلة التواصل (معرف تليجرام أو رقم هاتف)</label>
+            <input type="text" id="contact-info" class="field" placeholder="مثال: @username أو 0780XXXXXXX" required>
+
+            <button type="submit" class="primary-btn" id="submit-btn">نشر البلاغ</button>
         </form>
     </div>
 </div>
 
+<div id="toast"></div>
+
 <script>
 const STUDENT_CODE = "ALAYEN2026";
 const ADMIN_CODE   = "ADMIN2026";
-const FIREBASE_URL = "https://alayen-lost-default-rtdb.europe-west1.firebasedatabase.app";
+const FIREBASE_URL = "https://firebasedatabase.app";
 
 let isAdmin = false;
 let currentTypeFilter = 'all';
 let allPosts = [];
 
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+}
+
 function checkLogin() {
     const code = document.getElementById('access-code').value.trim().toUpperCase();
     if (code === STUDENT_CODE || code === ADMIN_CODE) {
         isAdmin = (code === ADMIN_CODE);
+        document.getElementById('role-badge').innerText = isAdmin ? "صلاحية المشرف (Admin)" : "بوابة الطلبة";
         document.getElementById('login-screen').style.display = 'none';
         document.getElementById('main-app').style.display = 'block';
         loadPosts();
@@ -149,19 +318,20 @@ function checkLogin() {
     }
 }
 
-document.getElementById('access-code').addEventListener('keypress', function(e) { if (e.key === 'Enter') checkLogin(); });
+document.getElementById('access-code').addEventListener('keypress', e => { if (e.key === 'Enter') checkLogin(); });
 
 async function loadPosts() {
     const statusEl = document.getElementById('db-status');
+    const dotEl = document.getElementById('sync-dot');
     try {
         const res = await fetch(FIREBASE_URL + "/posts.json");
         const data = await res.json();
         allPosts = data ? Object.keys(data).map(k => Object.assign({ firebaseId: k }, data[k])).reverse() : [];
-        statusEl.innerText = "🟢 متصل بالسحابة (البيانات محفوظة وتظهر لجميع الطلاب)";
-        statusEl.style.color = "#10b981";
+        statusEl.innerText = "متصل بقاعدة البيانات المباشرة";
+        dotEl.style.background = "#059669";
     } catch (err) {
-        statusEl.innerText = "⚠️ تعذر الاتصال بالسحابة - تأكد من قواعد Firebase";
-        statusEl.style.color = "#ef4444";
+        statusEl.innerText = "تعذر الاتصال بالسيرفر";
+        dotEl.style.background = "#dc2626";
     }
     updateStats();
     applyFilters();
@@ -171,6 +341,17 @@ function updateStats() {
     document.getElementById('stat-total').innerText = allPosts.length;
     document.getElementById('stat-lost').innerText = allPosts.filter(p => p.type === 'lost').length;
     document.getElementById('stat-found').innerText = allPosts.filter(p => p.type === 'found').length;
+}
+
+function previewFile(input) {
+    const prev = document.getElementById('img-preview');
+    if (input.files && input.files[0]) {
+        const r = new FileReader();
+        r.onload = e => { prev.src = e.target.result; prev.style.display = 'block'; };
+        r.readAsDataURL(input.files[0]);
+    } else {
+        prev.style.display = 'none';
+    }
 }
 
 function compressImage(file) {
@@ -186,7 +367,7 @@ function compressImage(file) {
                 canvas.width = 600;
                 canvas.height = img.height * scale;
                 canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                resolve(canvas.toDataURL('image/jpeg', 0.7));
+                resolve(canvas.toDataURL('image/jpeg', 0.72));
             };
         };
     });
@@ -195,7 +376,7 @@ function compressImage(file) {
 async function addPost(e) {
     e.preventDefault();
     const btn = document.getElementById('submit-btn');
-    btn.disabled = true; btn.innerText = "جاري النشر...";
+    btn.disabled = true; btn.innerText = "جاري الحفظ...";
     const fileInput = document.getElementById('item-image');
     const imgData = (fileInput.files && fileInput.files[0]) ? await compressImage(fileInput.files[0]) : null;
 
@@ -212,64 +393,32 @@ async function addPost(e) {
 
     await fetch(FIREBASE_URL + "/posts.json", { method: 'POST', body: JSON.stringify(newPost) });
     await loadPosts();
-    btn.disabled = false; btn.innerText = "نشر الإعلان الآن";
+    btn.disabled = false; btn.innerText = "نشر البلاغ";
     document.getElementById('post-form').reset();
+    document.getElementById('img-preview').style.display = 'none';
     closeModal();
+    showToast("تم نشر البلاغ بنجاح");
 }
 
 async function deletePost(firebaseId) {
-    if (!confirm("هل تريد حذف هذا الإعلان نهائياً؟")) return;
+    if (!confirm("تأكيد حذف هذا البلاغ بعد التسليم؟")) return;
     await fetch(FIREBASE_URL + "/posts/" + firebaseId + ".json", { method: 'DELETE' });
     await loadPosts();
+    showToast("تم حذف البلاغ من القائمة");
 }
 
-function copyContact(text) {
+function handleContact(text) {
     navigator.clipboard.writeText(text);
-    alert("تم نسخ معلومات التواصل: " + text);
+    showToast("تم نسخ وسيلة التواصل: " + text);
+    if (text.startsWith('@')) {
+        window.open('https://t.me' + text.substring(1), '_blank');
+    }
 }
 
 function filterPosts(type, btn) {
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     currentTypeFilter = type;
     applyFilters();
 }
 
-function applyFilters() {
-    const q = document.getElementById('search-input').value.toLowerCase();
-    const col = document.getElementById('college-filter').value;
-    const filtered = allPosts.filter(p =>
-        (currentTypeFilter === 'all' || p.type === currentTypeFilter) &&
-        (col === 'all' || p.college === col) &&
-        (p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))
-    );
-    renderPosts(filtered);
-}
-
-function renderPosts(posts) {
-    const container = document.getElementById('posts-container');
-    if (posts.length === 0) {
-        container.innerHTML = '<p style="text-align:center; grid-column: 1/-1; color: #94a3b8; padding: 40px;">لا توجد إعلانات حالياً. اضغط على "+ نشر بلاغ" لإضافة أول إعلان!</p>';
-        return;
-    }
-    container.innerHTML = posts.map(p => `
-        <div class="post-card">
-            <span class="badge ${p.type}">${p.type === 'lost' ? 'مفقود' : 'تم العثور عليه'}</span>
-            <span class="college-tag">${p.college}</span>
-            ${p.image ? `<img src="${p.image}" class="post-img">` : ''}
-            <div class="post-content">
-                <h3 class="post-title">${p.title}</h3>
-                <p class="post-desc">${p.desc}</p>
-                <div class="post-meta">
-                    <div>📅 ${p.date}</div>
-                    <div class="contact-box" onclick="copyContact('${p.contact}')">📞 ${p.contact} (اضغط للنسخ)</div>
-                    ${isAdmin ? `<button type="button" class="delete-btn" onclick="deletePost('${p.firebaseId}')">🗑️ حذف الإعلان</button>` : ''}
-                </div>
-            </div>
-        </div>
-    `).join('');
-}
-
-function openModal() { document.getElementById('post-modal').style.display = 'flex'; }
-function closeModal() { document.getElementById('post-modal').style.display = 'none'; }
-</script>
