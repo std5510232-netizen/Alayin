@@ -192,19 +192,10 @@ let currentUser = { name: "", phone: "", pin: "" };
 let deferredPrompt = null;
 
 // إعداد PWA للتثبيت كتطبيق هاتف
-(function setupPWA() {
-    const manifestData = {
-        name: "مفقودات جامعة العين العراقية",
-        short_name: "مفقودات العين",
-        start_url: location.origin + "/",
-        display: "standalone",
-        background_color: "#f3f5f8",
-        theme_color: "#0a2540",
-        icons: [{ src: location.origin + "/IMG_20261228_222505_998.jpg", sizes: "512x512", type: "image/jpeg" }]
-    };
-    const blob = new Blob([JSON.stringify(manifestData)], { type: "application/json" });
-    document.getElementById("pwa-manifest").setAttribute("href", URL.createObjectURL(blob));
-})();
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+}
+    
 
 window.addEventListener("beforeinstallprompt", function(e) {
     e.preventDefault();
