@@ -25,7 +25,6 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
 .tg-btn{background:#0088cc}
 .msg-box{font-size:13px;margin-top:12px;padding:10px;border-radius:8px;display:none;line-height:1.5}
 .msg-err{background:#fef2f2;color:var(--lost);border:1px solid #fecaca}
-.msg-ok{background:#ecfdf5;color:var(--found);border:1px solid #a7f3d0}
 #main-app{display:none}
 header{background:var(--card);border-bottom:1px solid var(--border);padding:12px 5%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
 .brand{display:flex;align-items:center;gap:10px}
@@ -33,7 +32,9 @@ header{background:var(--card);border-bottom:1px solid var(--border);padding:12px
 .brand-logo img{width:100%;height:100%;object-fit:contain;border-radius:50%}
 .brand-info h2{font-size:15px;color:var(--navy)}
 .brand-info span{font-size:11px;color:var(--sub);display:block}
-.add-btn{background:var(--blue);color:#fff;border:none;padding:9px 14px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer}
+.h-actions{display:flex;gap:8px;align-items:center}
+.add-btn{background:var(--blue);color:#fff;border:none;padding:8px 14px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer}
+.out-btn{background:#f1f5f9;color:var(--sub);border:1px solid var(--border);padding:8px 12px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer}
 .wrap{max-width:1100px;margin:20px auto;padding:0 16px}
 .meta-bar{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-bottom:14px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
@@ -63,6 +64,9 @@ header{background:var(--card);border-bottom:1px solid var(--border);padding:12px
 .cbtn{flex-grow:1;background:#eff6ff;color:var(--blue);border:1px solid #bfdbfe;padding:8px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
 .abtn{background:#ecfdf5;color:var(--found);border:1px solid #a7f3d0;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
 .dbtn{background:#fef2f2;color:var(--lost);border:1px solid #fecaca;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+.admin-panel{background:var(--card);border-radius:14px;border:1px solid var(--border);padding:16px;display:none}
+.row-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);gap:10px;flex-wrap:wrap}
+.row-item:last-child{border-bottom:none}
 .modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:500;justify-content:center;align-items:center;padding:16px}
 .mbox{background:var(--card);padding:22px;border-radius:16px;width:100%;max-width:450px;max-height:90vh;overflow-y:auto}
 .mtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:10px}
@@ -77,37 +81,36 @@ header{background:var(--card);border-bottom:1px solid var(--border);padding:12px
         <div class="logo-wrap"><img src="IMG_20261228_222505_998.jpg" alt="شعار جامعة العين" onerror="this.style.display='none';this.parentElement.innerText='جامعة العين'"></div>
         <h1>بوابة المفقودات الجامعية</h1>
         <p>جامعة العين العراقية — نظام الدخول الموثق للطلبة</p>
-        
         <div class="auth-tabs">
             <button type="button" class="auth-tab active" id="tab-signin">لدي رمز شخصي (دخول)</button>
             <button type="button" class="auth-tab" id="tab-register">طالب جديد (طلب رمز)</button>
         </div>
-
         <div id="signin-box">
-            <input type="tel" id="login-phone" class="field" placeholder="رقم هاتفك الموثق (078XXXXXXXX)" maxlength="11">
-            <input type="text" id="login-pin" class="field" placeholder="رمزك الشخصي الدائم (مثال: AY-4829)">
+            <input type="tel" id="login-phone" class="field" placeholder="رقم هاتفك الموثق" maxlength="15">
+            <input type="text" id="login-pin" class="field" placeholder="رمزك الشخصي الدائم (أو رمز الإدارة)">
             <button type="button" class="btn" id="btn-signin">دخول للمنصة</button>
         </div>
-
         <div id="register-box" style="display:none">
             <p style="font-size:13px;color:#475569;margin-bottom:14px;line-height:1.6">
-                لضمان موثوقية الحسابات ومنع الأرقام الوهمية، يتم توثيق رقم هاتفك واستلام رمز الدخول الدائم عبر بوت الجامعة الرسمي في تليجرام:
+                لضمان موثوقية الحسابات، يتم توثيق رقم هاتفك واستلام رمز الدخول الدائم عبر بوت الجامعة الرسمي في تليجرام:
             </p>
             <a href="https://t.me/Alayenlostbot" target="_blank" class="btn tg-btn">
                 فتح بوت التليجرام لاستلام الرمز
             </a>
         </div>
-
-        <div id="auth-msg" class="msg-box"></div>
+        <div id="auth-msg" class="msg-box msg-err"></div>
     </div>
 </div>
 <div id="main-app">
     <header>
         <div class="brand">
             <div class="brand-logo"><img src="IMG_20261228_222505_998.jpg" alt="شعار" onerror="this.style.display='none';this.parentElement.innerText='العين'"></div>
-            <div class="brand-info"><h2>مفقودات جامعة العين</h2><span id="welcome-user">البوابة الطلابية الموثقة</span></div>
+            <div class="brand-info"><h2>مفقودات جامعة العين</h2><span id="welcome-user">البوابة الطلابية</span></div>
         </div>
-        <button type="button" class="add-btn" id="open-modal-btn">+ إضافة بلاغ</button>
+        <div class="h-actions">
+            <button type="button" class="add-btn" id="open-modal-btn">+ بلاغ</button>
+            <button type="button" class="out-btn" id="logout-btn">خروج</button>
+        </div>
     </header>
     <div class="wrap">
         <div class="meta-bar"><span id="db-status">جاري الاتصال...</span><span id="role-badge">بوابة الطلبة</span></div>
@@ -122,8 +125,10 @@ header{background:var(--card);border-bottom:1px solid var(--border);padding:12px
                 <button type="button" class="tab" data-type="lost">مفقودات</button>
                 <button type="button" class="tab" data-type="found">موجودات</button>
                 <button type="button" class="tab" id="pending-tab" data-type="pending" style="display:none;color:var(--warn)">قيد المراجعة (0)</button>
+                <button type="button" class="tab" id="users-tab" data-type="users" style="display:none;color:var(--blue)">المسجلون (0)</button>
+                <button type="button" class="tab" id="logs-tab" data-type="logs" style="display:none;color:var(--navy)">آخر الأحداث</button>
             </div>
-            <div class="filters">
+            <div class="filters" id="search-filters">
                 <input type="text" id="search-input" class="field" placeholder="بحث بالاسم...">
                 <select id="college-filter" class="field" style="max-width:155px">
                     <option value="all">جميع الكليات</option>
@@ -139,6 +144,7 @@ header{background:var(--card);border-bottom:1px solid var(--border);padding:12px
             </div>
         </div>
         <div class="grid" id="posts-container"></div>
+        <div class="admin-panel" id="admin-list-box"></div>
     </div>
 </div>
 
@@ -160,24 +166,20 @@ header{background:var(--card);border-bottom:1px solid var(--border);padding:12px
             <input type="file" id="item-image" class="field" accept="image/*">
             <label class="lbl">وسيلة التواصل (معرف تليجرام أو رقم هاتف)</label>
             <input type="text" id="contact-info" class="field" placeholder="مثال: @username أو 0780XXXXXXX" required>
-            <button type="submit" class="btn" id="submit-btn">إرسال البلاغ للمراجعة</button>
+            <button type="submit" class="btn" id="submit-btn">إرسال البلاغ</button>
         </form>
     </div>
 </div>
 <div id="toast"></div>
 <script>
-const TG_TOKEN   = "9106874485:AAEn2V9UdQTHYJ91v1PibxOAEAhuyJcoRSI";
-const TG_CHAT_ID = "5927569946";
-
 const DB_HOST = "alayen-lost-default-rtdb.europe-west1.firebasedatabase.app";
 const DB_URL  = "https://" + DB_HOST;
-let isAdmin = false, currentFilter = "all", allPosts = [], currentUser = { name: "", phone: "", pin: "" };
+let isAdmin = false, currentFilter = "all", allPosts = [], allUsers = {}, allLogs = [];
+let currentUser = { name: "", phone: "", pin: "" };
 
-function showMsg(text, isOk) {
+function showMsg(text) {
     const m = document.getElementById("auth-msg");
-    m.textContent = text;
-    m.className = "msg-box " + (isOk ? "msg-ok" : "msg-err");
-    m.style.display = "block";
+    m.textContent = text; m.style.display = "block";
 }
 
 function toast(msg) {
@@ -186,15 +188,29 @@ function toast(msg) {
     setTimeout(function() { t.classList.remove("show"); }, 3500);
 }
 
-async function sendTG(text) {
-    if (!TG_TOKEN || TG_TOKEN.indexOf("ضع_") !== -1) return;
+async function logEvent(actionText) {
     try {
-        await fetch("https://" + "api.telegram.org/bot" + TG_TOKEN + "/sendMessage", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chat_id: TG_CHAT_ID, text: text })
+        await fetch(DB_URL + "/logs.json", {
+            method: "POST",
+            body: JSON.stringify({ text: actionText, time: new Date().toLocaleString("ar-IQ") })
         });
     } catch (e) {}
 }
+
+window.onload = function() {
+    const saved = localStorage.getItem("alayen_session");
+    if (saved) {
+        const parsed = JSON.parse(saved);
+        currentUser = parsed.user;
+        isAdmin = parsed.isAdmin;
+        enterApp(true);
+    }
+};
+
+document.getElementById("logout-btn").onclick = function() {
+    localStorage.removeItem("alayen_session");
+    location.reload();
+};
 
 document.getElementById("tab-signin").onclick = function() {
     this.classList.add("active"); document.getElementById("tab-register").classList.remove("active");
@@ -218,12 +234,12 @@ document.getElementById("btn-signin").onclick = async function() {
     if (pin === "ADMIN2026") {
         isAdmin = true;
         currentUser = { name: "المشرف العام", phone: phone || "Admin", pin: "ADMIN2026" };
-        enterApp(); return;
+        localStorage.setItem("alayen_session", JSON.stringify({ user: currentUser, isAdmin: true }));
+        await logEvent("دخول المشرف العام للوحة الإدارة");
+        enterApp(false); return;
     }
 
-    if (!/^07[3-9][0-9]{8}$/.test(phone) || !pin) {
-        showMsg("أدخل رقم الهاتف الموثق والرمز الشخصي الدائم.", false); return;
-    }
+    if (phone.length < 10 || !pin) { showMsg("أدخل رقم الهاتف الموثق والرمز الشخصي الدائم."); return; }
 
     this.disabled = true; this.textContent = "جاري التحقق...";
     try {
@@ -231,28 +247,33 @@ document.getElementById("btn-signin").onclick = async function() {
         const user = await res.json();
         this.disabled = false; this.textContent = "دخول للمنصة";
 
-        if (!user) { showMsg("الرقم غير موثق بعد، اضغط على (طالب جديد) لاستلام رمزك من بوت التليجرام.", false); return; }
-        if (user.blocked) { showMsg("تم حظر هذا الحساب لمخالفة التعليمات.", false); return; }
-        if (user.pin !== pin) { showMsg("الرمز الشخصي غير صحيح.", false); return; }
+        if (!user) { showMsg("الرقم غير موثق بعد، اضغط على (طالب جديد) لاستلام رمزك من البوت."); return; }
+        if (user.blocked) { showMsg("تم حظر هذا الحساب لمخالفة تعليمات الجامعة."); return; }
+        if (user.pin !== pin) { showMsg("الرمز الشخصي غير صحيح."); return; }
 
         currentUser = user;
-        enterApp();
+        isAdmin = false;
+        localStorage.setItem("alayen_session", JSON.stringify({ user: currentUser, isAdmin: false }));
+        await logEvent("تسجيل دخول الطالب: " + user.name + " (" + user.phone + ")");
+        enterApp(false);
     } catch (e) {
         this.disabled = false; this.textContent = "دخول للمنصة";
-        showMsg("تعذر الاتصال بقاعدة البيانات، حاول مجدداً.", false);
+        showMsg("تعذر الاتصال بقاعدة البيانات.");
     }
 };
 
-function enterApp() {
+function enterApp(isAuto) {
     document.getElementById("welcome-user").textContent = "مرحباً: " + currentUser.name;
     document.getElementById("contact-info").value = currentUser.phone;
     if (isAdmin) {
-        document.getElementById("role-badge").textContent = "صلاحية المشرف";
+        document.getElementById("role-badge").textContent = "لوحة الإدارة";
         document.getElementById("pending-tab").style.display = "inline-block";
+        document.getElementById("users-tab").style.display = "inline-block";
+        document.getElementById("logs-tab").style.display = "inline-block";
     }
     document.getElementById("login-screen").style.display = "none";
     document.getElementById("main-app").style.display = "block";
-    fetchPosts();
+    fetchAllData();
 }
 
 document.getElementById("open-modal-btn").onclick = function() { document.getElementById("post-modal").style.display = "flex"; };
@@ -267,12 +288,21 @@ document.querySelectorAll(".tab").forEach(function(b) {
     };
 });
 
-async function fetchPosts() {
+async function fetchAllData() {
     const st = document.getElementById("db-status");
     try {
-        const res = await fetch(DB_URL + "/posts.json");
-        const data = await res.json();
-        allPosts = data ? Object.keys(data).map(function(k) { return Object.assign({ fid: k }, data[k]); }).reverse() : [];
+        const resP = await fetch(DB_URL + "/posts.json");
+        const dataP = await resP.json();
+        allPosts = dataP ? Object.keys(dataP).map(function(k) { return Object.assign({ fid: k }, dataP[k]); }).reverse() : [];
+
+        if (isAdmin) {
+            const resU = await fetch(DB_URL + "/users.json");
+            allUsers = (await resU.json()) || {};
+            const resL = await fetch(DB_URL + "/logs.json");
+            const dataL = await resL.json();
+            allLogs = dataL ? Object.values(dataL).reverse().slice(0, 40) : [];
+            document.getElementById("users-tab").textContent = "المسجلون (" + Object.keys(allUsers).length + ")";
+        }
         st.textContent = "متصل بقاعدة البيانات المباشرة"; st.style.color = "#059669";
     } catch (e) { st.textContent = "تعذر الاتصال"; st.style.color = "#dc2626"; }
 
@@ -312,23 +342,84 @@ document.getElementById("post-form").onsubmit = async function(e) {
         image: f ? await compress(f) : null, date: new Date().toLocaleDateString("ar-IQ")
     };
     await fetch(DB_URL + "/posts.json", { method: "POST", body: JSON.stringify(item) });
-    if (!isAdmin) await sendTG("📝 بلاغ جديد للمراجعة:\n📌 " + item.title + "\n🏛️ " + item.college + "\n👤 " + currentUser.name + " (" + currentUser.phone + " | " + currentUser.pin + ")");
-    await fetchPosts();
-    btn.disabled = false; btn.textContent = "إرسال البلاغ للمراجعة";
+    await logEvent("نشر بلاغ (" + item.title + ") بواسطة: " + currentUser.name + " (" + currentUser.phone + ")");
+    await fetchAllData();
+    btn.disabled = false; btn.textContent = "إرسال البلاغ";
     this.reset(); document.getElementById("contact-info").value = currentUser.phone;
     document.getElementById("post-modal").style.display = "none";
-    toast(isAdmin ? "تم النشر مباشرة" : "تم إرسال بلاغك للمراجعة");
+    toast(isAdmin ? "تم النشر مباشرة" : "تم استلام بلاغك للمراجعة");
 };
 
 function render() {
-    const q = document.getElementById("search-input").value.toLowerCase(), col = document.getElementById("college-filter").value;
+    const box = document.getElementById("posts-container");
+    const adminBox = document.getElementById("admin-list-box");
+    const filtersBox = document.getElementById("search-filters");
+
+    if (currentFilter === "users" || currentFilter === "logs") {
+        box.style.display = "none"; filtersBox.style.display = "none"; adminBox.style.display = "block";
+        adminBox.innerHTML = "";
+        if (currentFilter === "users") {
+            const keys = Object.keys(allUsers);
+            if (!keys.length) { adminBox.textContent = "لا يوجد طلاب مسجلون بعد."; return; }
+            keys.forEach(function(ph) {
+                const u = allUsers[ph];
+                const row = document.createElement("div"); row.className = "row-item";
+                const info = document.createElement("div");
+                info.innerHTML = "<strong>" + u.name + "</strong><br><span style='font-size:12px;color:#475569'>الهاتف: " + u.phone + " | الكود: " + u.pin + "</span>";
+                const bbtn = document.createElement("button");
+                bbtn.className = u.blocked ? "abtn" : "dbtn";
+                bbtn.textContent = u.blocked ? "إلغاء الحظر" : "حظر الطالب";
+                bbtn.onclick = async function() {
+                    await fetch(DB_URL + "/users/" + ph + ".json", { method: "PATCH", body: JSON.stringify({ blocked: !u.blocked }) });
+                    await logEvent((u.blocked ? "إلغاء حظر: " : "حظر الطالب: ") + u.name);
+                    await fetchAllData(); toast("تم تحديث حالة الطالب");
+                };
+                row.appendChild(info);
+                row.appendChild(bbtn);
+                adminBox.appendChild(row);
+            });
+        } else {
+            if (!allLogs.length) {
+                adminBox.textContent = "لا توجد أحداث مسجلة بعد.";
+                return;
+            }
+            allLogs.forEach(function(lg) {
+                const row = document.createElement("div");
+                row.className = "row-item";
+                const t1 = document.createElement("span");
+                t1.textContent = lg.text;
+                const t2 = document.createElement("span");
+                t2.style.cssText = "font-size:11px;color:#64748b";
+                t2.textContent = lg.time;
+                row.appendChild(t1);
+                row.appendChild(t2);
+                adminBox.appendChild(row);
+            });
+        }
+        return;
+    }
+
+    adminBox.style.display = "none";
+    filtersBox.style.display = "flex";
+    box.style.display = "grid";
+    const q = document.getElementById("search-input").value.toLowerCase();
+    const col = document.getElementById("college-filter").value;
     const list = allPosts.filter(function(p) {
         if (currentFilter === "pending") return !p.approved;
         if (!p.approved) return false;
-        return (currentFilter === "all" || p.type === currentFilter) && (col === "all" || p.college === col) && (p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+        return (currentFilter === "all" || p.type === currentFilter) &&
+               (col === "all" || p.college === col) &&
+               (p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
     });
-    const box = document.getElementById("posts-container"); box.innerHTML = "";
-    if (!list.length) { box.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#64748b;padding:40px">لا توجد بلاغات هنا.</p>'; return; }
+
+    box.innerHTML = "";
+    if (!list.length) {
+        const empty = document.createElement("p");
+        empty.style.cssText = "grid-column:1/-1;text-align:center;color:#64748b;padding:40px";
+        empty.textContent = "لا توجد بلاغات هنا.";
+        box.appendChild(empty);
+        return;
+    }
 
     list.forEach(function(p) {
         const card = document.createElement("div"); card.className = "card";
@@ -337,51 +428,50 @@ function render() {
         tag.className = !p.approved ? "tag pending" : "tag " + p.type;
         tag.textContent = !p.approved ? "بانتظار الموافقة" : (p.type === "lost" ? "مفقود" : "تم العثور عليه");
         const dept = document.createElement("span"); dept.className = "dept"; dept.textContent = p.college;
-        if (p.image) { const img = document.createElement("img"); img.src = p.image; media.appendChild(img); }
-        else { media.textContent = "لا توجد صورة"; }
+        if (p.image) {
+            const img = document.createElement("img"); img.src = p.image; media.appendChild(img);
+        } else {
+            media.textContent = "لا توجد صورة";
+        }
         media.appendChild(tag); media.appendChild(dept);
 
         const body = document.createElement("div"); body.className = "cbody";
         const title = document.createElement("h3"); title.className = "ctitle"; title.textContent = p.title;
         const desc = document.createElement("p"); desc.className = "cdesc"; desc.textContent = p.desc;
         const foot = document.createElement("div"); foot.className = "cfoot";
-        const dt = document.createElement("div"); dt.textContent = "التاريخ: " + p.date + (isAdmin && p.senderName ? " | " + p.senderName + " (" + p.senderPhone + ")" : "");
+        const dt = document.createElement("div");
+        dt.textContent = "التاريخ: " + p.date + (isAdmin && p.senderName ? " | الناشر: " + p.senderName + " (" + p.senderPhone + ")" : "");
         const acts = document.createElement("div"); acts.className = "actions";
         const cbtn = document.createElement("button"); cbtn.className = "cbtn"; cbtn.textContent = "تواصل: " + p.contact;
-        cbtn.onclick = function() { navigator.clipboard.writeText(p.contact); toast("تم النسخ: " + p.contact); };
+        cbtn.onclick = function() {
+            navigator.clipboard.writeText(p.contact);
+            toast("تم النسخ: " + p.contact);
+        };
         acts.appendChild(cbtn);
 
-                if (isAdmin) {
+        if (isAdmin) {
             if (!p.approved) {
-                const abtn = document.createElement("button");
-                abtn.className = "abtn";
-                abtn.textContent = "موافقة";
+                const abtn = document.createElement("button"); abtn.className = "abtn"; abtn.textContent = "موافقة";
                 abtn.onclick = async function() {
                     await fetch(DB_URL + "/posts/" + p.fid + ".json", { method: "PATCH", body: JSON.stringify({ approved: true }) });
-                    await fetchPosts();
-                    toast("تم النشر");
+                    await logEvent("موافقة المشرف على نشر: " + p.title);
+                    await fetchAllData(); toast("تم النشر");
                 };
                 acts.appendChild(abtn);
             }
-            const dbtn = document.createElement("button");
-            dbtn.className = "dbtn";
-            dbtn.textContent = "حذف";
+            const dbtn = document.createElement("button"); dbtn.className = "dbtn"; dbtn.textContent = "حذف";
             dbtn.onclick = async function() {
                 if (confirm("حذف؟")) {
                     await fetch(DB_URL + "/posts/" + p.fid + ".json", { method: "DELETE" });
-                    await fetchPosts();
-                    toast("تم الحذف");
+                    await logEvent("حذف المشرف لبلاغ: " + p.title);
+                    await fetchAllData(); toast("تم الحذف");
                 }
             };
             acts.appendChild(dbtn);
         }
-        foot.appendChild(dt);
-        foot.appendChild(acts);
-        body.appendChild(title);
-        body.appendChild(desc);
-        body.appendChild(foot);
-        card.appendChild(media);
-        card.appendChild(body);
+        foot.appendChild(dt); foot.appendChild(acts);
+        body.appendChild(title); body.appendChild(desc); body.appendChild(foot);
+        card.appendChild(media); card.appendChild(body);
         box.appendChild(card);
     });
 }
