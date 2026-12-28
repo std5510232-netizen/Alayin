@@ -351,6 +351,40 @@ function render() {
         cbtn.onclick = function() { navigator.clipboard.writeText(p.contact); toast("تم النسخ: " + p.contact); };
         acts.appendChild(cbtn);
 
-        if (isAdmin) {
+                if (isAdmin) {
             if (!p.approved) {
-                const abtn = document.createElement("button"); abtn.className = "abtn"; abtn.textContent = "موافقة";
+                const abtn = document.createElement("button");
+                abtn.className = "abtn";
+                abtn.textContent = "موافقة";
+                abtn.onclick = async function() {
+                    await fetch(DB_URL + "/posts/" + p.fid + ".json", { method: "PATCH", body: JSON.stringify({ approved: true }) });
+                    await fetchPosts();
+                    toast("تم النشر");
+                };
+                acts.appendChild(abtn);
+            }
+            const dbtn = document.createElement("button");
+            dbtn.className = "dbtn";
+            dbtn.textContent = "حذف";
+            dbtn.onclick = async function() {
+                if (confirm("حذف؟")) {
+                    await fetch(DB_URL + "/posts/" + p.fid + ".json", { method: "DELETE" });
+                    await fetchPosts();
+                    toast("تم الحذف");
+                }
+            };
+            acts.appendChild(dbtn);
+        }
+        foot.appendChild(dt);
+        foot.appendChild(acts);
+        body.appendChild(title);
+        body.appendChild(desc);
+        body.appendChild(foot);
+        card.appendChild(media);
+        card.appendChild(body);
+        box.appendChild(card);
+    });
+}
+</script>
+</body>
+</html>
