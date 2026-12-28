@@ -166,7 +166,9 @@ header{background:var(--card);border-bottom:1px solid var(--border);padding:12px
 const TG_TOKEN   = "8727481930:AAEuBYsn27LRr5dOqd9Ta-tOx6pKbvnt1CU";
 const TG_CHAT_ID = "8833121239";
 
-const DB_URL = "https://firebasedatabase.app";
+const DB_HOST = "alayen-lost-default-rtdb.europe-west1.firebasedatabase.app";
+const DB_URL  = "https://" + DB_HOST;
+    
 let isAdmin = false, currentFilter = "all", allPosts = [], currentUser = { name: "", phone: "", pin: "" };
 
 function showMsg(text, isOk) {
@@ -185,7 +187,8 @@ function toast(msg) {
 async function sendTG(text) {
     if (!TG_TOKEN || TG_TOKEN.indexOf("ضع_") !== -1) return;
     try {
-        await fetch("https://telegram.org" + TG_TOKEN + "/sendMessage", {
+        await fetch("https://" + "api.telegram.org/bot" + TG_TOKEN + "/sendMessage", {
+            
             method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ chat_id: TG_CHAT_ID, text: text })
         });
