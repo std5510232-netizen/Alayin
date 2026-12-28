@@ -200,16 +200,13 @@ header {
                 <span>ذي قار — البوابة الطلابية الموحدة</span>
             </div>
         </div>
-        <button type="button" class="new-post-btn" onclick="openModal()">
-            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-            <span>إضافة بلاغ</span>
-        </button>
+        <button type="button" class="new-post-btn" onclick="openModal()">+ إضافة بلاغ</button>
     </header>
 
     <div class="wrapper">
         <div class="top-meta">
             <div class="sync-pill"><span class="dot" id="sync-dot"></span><span id="db-status">جاري المزامنة...</span></div>
-            <span id="role-badge">وضع الطالب</span>
+            <span id="role-badge">بوابة الطلبة</span>
         </div>
 
         <div class="stats-grid">
@@ -273,7 +270,7 @@ header {
             <input type="text" id="item-name" class="field" placeholder="مثال: هوية جامعية، حاسبة علمية، محفظة" required>
 
             <label class="lbl">تفاصيل إضافية</label>
-            <textarea id="item-desc" class="field" rows="3" placeholder="اذكر علامة مميزة أو المكان التقريبي داخل البناية..." required></textarea>
+            <textarea id="item-desc" class="field" rows="3" placeholder="اذكر علامة مميزة أو المكان التقريبي..." required></textarea>
 
             <label class="lbl">إرفاق صورة (اختياري)</label>
             <input type="file" id="item-image" class="field" accept="image/*" onchange="previewFile(this)">
@@ -292,7 +289,8 @@ header {
 <script>
 const STUDENT_CODE = "ALAYEN2026";
 const ADMIN_CODE   = "ADMIN2026";
-const FIREBASE_URL = "https://firebasedatabase.app";
+const DB_HOST      = "alayen-lost-default-rtdb.europe-west1.firebasedatabase.app";
+const FIREBASE_URL = "https://" + DB_HOST;
 
 let isAdmin = false;
 let currentTypeFilter = 'all';
@@ -302,14 +300,14 @@ function showToast(msg) {
     const t = document.getElementById('toast');
     t.innerText = msg;
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 3000);
+    setTimeout(function() { t.classList.remove('show'); }, 3000);
 }
 
 function checkLogin() {
     const code = document.getElementById('access-code').value.trim().toUpperCase();
     if (code === STUDENT_CODE || code === ADMIN_CODE) {
         isAdmin = (code === ADMIN_CODE);
-        document.getElementById('role-badge').innerText = isAdmin ? "صلاحية المشرف (Admin)" : "بوابة الطلبة";
+        document.getElementById('role-badge').innerText = isAdmin ? "صلاحية المشرف" : "بوابة الطلبة";
         document.getElementById('login-screen').style.display = 'none';
         document.getElementById('main-app').style.display = 'block';
         loadPosts();
@@ -318,7 +316,9 @@ function checkLogin() {
     }
 }
 
-document.getElementById('access-code').addEventListener('keypress', e => { if (e.key === 'Enter') checkLogin(); });
+document.getElementById('access-code').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') checkLogin();
+});
 
 async function loadPosts() {
     const statusEl = document.getElementById('db-status');
@@ -326,7 +326,9 @@ async function loadPosts() {
     try {
         const res = await fetch(FIREBASE_URL + "/posts.json");
         const data = await res.json();
-        allPosts = data ? Object.keys(data).map(k => Object.assign({ firebaseId: k }, data[k])).reverse() : [];
+        allPosts = data ? Object.keys(data).map(function(k) {
+            return Object.assign({ firebaseId: k }, data[k]);
+        }).reverse() : [];
         statusEl.innerText = "متصل بقاعدة البيانات المباشرة";
         dotEl.style.background = "#059669";
     } catch (err) {
@@ -339,15 +341,15 @@ async function loadPosts() {
 
 function updateStats() {
     document.getElementById('stat-total').innerText = allPosts.length;
-    document.getElementById('stat-lost').innerText = allPosts.filter(p => p.type === 'lost').length;
-    document.getElementById('stat-found').innerText = allPosts.filter(p => p.type === 'found').length;
+    document.getElementById('stat-lost').innerText = allPosts.filter(function(p) { return p.type === 'lost'; }).length;
+    document.getElementById('stat-found').innerText = allPosts.filter(function(p) { return p.type === 'found'; }).length;
 }
 
 function previewFile(input) {
     const prev = document.getElementById('img-preview');
     if (input.files && input.files[0]) {
         const r = new FileReader();
-        r.onload = e => { prev.src = e.target.result; prev.style.display = 'block'; };
+        r.onload = function(e) { prev.src = e.target.result; prev.style.display = 'block'; };
         r.readAsDataURL(input.files[0]);
     } else {
         prev.style.display = 'none';
@@ -355,13 +357,13 @@ function previewFile(input) {
 }
 
 function compressImage(file) {
-    return new Promise(resolve => {
+    return new Promise(function(resolve) {
         const reader = new FileReader();
         reader.readAsDataURL(file);
-        reader.onload = e => {
+        reader.onload = function(e) {
             const img = new Image();
             img.src = e.target.result;
-            img.onload = () => {
+            img.onload = function() {
                 const canvas = document.createElement('canvas');
                 const scale = 600 / img.width;
                 canvas.width = 600;
@@ -401,24 +403,25 @@ async function addPost(e) {
 }
 
 async function deletePost(firebaseId) {
-    if (!confirm("تأكيد حذف هذا البلاغ بعد التسليم؟")) return;
+    if (!confirm("تأكيد حذف هذا البلاغ؟")) return;
     await fetch(FIREBASE_URL + "/posts/" + firebaseId + ".json", { method: 'DELETE' });
     await loadPosts();
-    showToast("تم حذف البلاغ من القائمة");
+    showToast("تم حذف البلاغ");
 }
 
 function handleContact(text) {
     navigator.clipboard.writeText(text);
     showToast("تم نسخ وسيلة التواصل: " + text);
-    if (text.startsWith('@')) {
-        window.open('https://t.me' + text.substring(1), '_blank');
-    }
 }
 
 function filterPosts(type, btn) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
     btn.classList.add('active');
     currentTypeFilter = type;
     applyFilters();
 }
 
+function applyFilters() {
+    const q = document.getElementById('search-input').value.toLowerCase();
+    const col = document.getElementById('college-filter').value;
+    const filtered = allPosts.filter(function(p) {
