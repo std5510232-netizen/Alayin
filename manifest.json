@@ -1,0 +1,15 @@
+{
+  "name": "مفقودات جامعة العين العراقية",
+  "short_name": "مفقودات العين",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f5f8",
+  "theme_color": "#0a2540",
+  "icons": [
+    {
+      "src": "IMG_20261228_222505_998.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
